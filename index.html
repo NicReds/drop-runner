@@ -321,7 +321,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 <body>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v27</span>
+    <span class="ver" id="appVer" title="App version">v28</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Fusion Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -2117,6 +2117,7 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
     const z = document.createElement("canvas"); z.width = Math.round(sw * sc); z.height = Math.round(sh * sc);
     const x = z.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
     x.drawImage(img, sx, sy, sw, sh, 0, 0, z.width, z.height);
+    if (base._flat){ const f = flattenPage(z); return dir ? turn(f, dir) : f; }
     const d = x.getImageData(0, 0, z.width, z.height), p = d.data;
     for (let i = 0; i < p.length; i += 4){ let g = 0.299*p[i] + 0.587*p[i+1] + 0.114*p[i+2]; g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 140)); p[i] = p[i+1] = p[i+2] = g; }
     x.putImageData(d, 0, 0);
@@ -2178,6 +2179,32 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
       return best ? best.pc : null;
     } finally { await w.setParameters({ tessedit_pageseg_mode: "6", tessedit_char_whitelist: "" }); }
   }
+  // Evens out the paper: grey or speckled paper and shadows go white and the print stays black. Used when the
+  // first read is poor. Each pixel is compared with the paper around it (a wide average) after a light smoothing.
+  function flattenPage(src){
+    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(src, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), w = d.width, h = d.height, p = d.data, W = w + 1;
+    const I = new Float64Array(W * (h + 1));
+    for (let y = 0; y < h; y++){ let row = 0;
+      for (let x = 0; x < w; x++){ const i = (y * w + x) * 4; row += 0.299*p[i] + 0.587*p[i+1] + 0.114*p[i+2]; I[(y + 1) * W + x + 1] = I[y * W + x + 1] + row; } }
+    const box = (x, y, r) => { const x0 = Math.max(0, x - r), y0 = Math.max(0, y - r), x1 = Math.min(w, x + r + 1), y1 = Math.min(h, y + r + 1);
+      return (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((x1 - x0) * (y1 - y0)); };
+    const R = Math.max(12, Math.round(Math.max(w, h) / 30));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const s = box(x, y, 1), bg = Math.max(box(x, y, R), s, 1), v = (s / bg - 0.45) / (0.88 - 0.45) * 255;
+      const i = (y * w + x) * 4; p[i] = p[i+1] = p[i+2] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    x.putImageData(d, 0, 0); c._flat = true;
+    return c;
+  }
+  // the flattened version of a photo as it was read (same size and turn as the canvas the reader used)
+  function flatOf(used){
+    const base = used._dir ? used._src : used, raw = base && base._raw; if (!raw) return null;
+    const f = flattenPage(used._dir ? turn(raw, used._dir) : raw);
+    f._dir = used._dir; f._src = used._src; f._img = base._img; f._k = base._k;
+    return f;
+  }
   function prepImage(file){
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
@@ -2187,6 +2214,7 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
         c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
         const x = c.getContext("2d", { willReadFrequently: true });
         x.drawImage(img, 0, 0, c.width, c.height);
+        const raw = document.createElement("canvas"); raw.width = c.width; raw.height = c.height; raw.getContext("2d").drawImage(c, 0, 0); c._raw = raw;
         const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
         for (let i = 0; i < p.length; i += 4){
           let g = 0.299*p[i] + 0.587*p[i+1] + 0.114*p[i+2];
@@ -2438,6 +2466,18 @@ ${t.slice(0, 6000)}`;
       } else {
         data = await ocrOnce(canvas);
       }
+      // Grey or speckled paper reads badly: when the first read is poor, even out the paper and read it again.
+      try {
+        const p0 = parseNote(data.colText || data.text || "");
+        if (((data.confidence || 0) < 60 || !p0.postcode) && !$("sheet").hidden){
+          const fc = flatOf(used);
+          if (fc){
+            rt.textContent = "Evening out the paper and reading again…";
+            const f = await ocrOnce(fc);
+            if (score(f) > score(data)){ data = f; used = fc; }
+          }
+        }
+      } catch (e){ console.error(e); }
       // Closer look: when the address text is small (a wide shot), read the address box again from the full-size photo.
       try {
         const zr = addrRect(data, used.width, used.height);
@@ -2461,7 +2501,10 @@ ${t.slice(0, 6000)}`;
           pcFix = await rereadPc(w, data.cv || used, data, town) || "";
           const fo = pcFix.split(" ")[0];
           if (pcFix && first.postcode && town && town.dists && !town.dists.includes(fo)) pcFix = "";
-          const final = pcFix || first.postcode;
+          let final = pcFix || first.postcode;
+          // one character off the town's own district (LS25 for Morley's LS27): use the town's, if that postcode area exists
+          if (final && town && town.dists && PCDB){ const [fo2, fi] = final.split(" "), near = town.dists.filter(d => !town.dists.includes(fo2) && lev(d, fo2) === 1 && PCDB.s[d + " " + fi[0]]);
+            if (near.length === 1){ pcFix = near[0] + " " + fi; pcDoubt = "Postcode read as " + final + ", changed to " + pcFix + " to match the town. Check it against the note."; final = ""; } }
           if (final && town && town.dists && !town.dists.includes(final.split(" ")[0])) pcDoubt = final + " doesn't usually go with " + town.dists.join("/") + " for the town on this note. Check it against the note.";
         }
       } catch (e){ console.error(e); }
