@@ -113,7 +113,7 @@ button{cursor:pointer}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,16,13,.55);display:flex;align-items:flex-end;justify-content:center}
 .panel{background:var(--surface);color:var(--fg);width:100%;max-width:620px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .panel h2{font-size:26px}
-.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
+.thumb{width:100%;max-height:300px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
 .field{display:flex;flex-direction:column;gap:4px}
 .field input,.field textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;width:100%}
 .field textarea{min-height:64px;resize:vertical}
@@ -193,7 +193,7 @@ h1{font-weight:700;text-shadow:0 0 18px rgba(255,182,39,.28)}
 .empty{background:var(--surface);border:1.5px dashed #4a525e}
 .totals{background:var(--surface);border-color:var(--line)}
 .stat b{font-family:var(--mono);font-weight:600;font-size:26px;color:var(--neon);text-shadow:0 0 12px rgba(255,182,39,.6)}
-.dock{background:rgba(25,29,35,.96);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.dock{background:rgba(27,17,18,.97);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
 .scan{background:var(--neon);color:var(--neon-ink);font-family:var(--body);font-weight:700;font-size:20px;letter-spacing:.01em;box-shadow:0 0 20px rgba(255,182,39,.6),0 0 2px var(--neon)}
 .sheet{background:rgba(5,8,12,.72)}
 .panel{background:var(--surface);border-top:1px solid var(--neon);box-shadow:0 -6px 30px rgba(255,182,39,.2)}
@@ -276,6 +276,23 @@ details.more summary{cursor:pointer;color:var(--neon);font-size:14px}
 #hrSet summary{cursor:pointer;color:var(--neon);font-size:15px;font-weight:600}
 #hrSet[open]{display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){.next{animation:none}}
+/* ---- scan box ---- */
+.cam{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camframe{position:absolute;left:4%;right:4%;top:50%;aspect-ratio:5/4;max-height:58%;margin:0 auto;transform:translateY(-56%);border-radius:14px;box-shadow:0 0 0 9999px rgba(10,4,5,.62)}
+.camframe i{position:absolute;width:34px;height:34px;border:4px solid var(--neon)}
+.camframe i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.camframe i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.camframe i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.camframe i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.camtip{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;top:calc(env(safe-area-inset-top,0px) + 24px);text-align:center;font-size:17px;font-weight:600;color:#fff;background:rgba(23,15,15,.88);border-radius:12px;padding:10px 16px}
+.camerr{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.cambar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px}
+.cambar .btn{justify-self:center;background:rgba(23,15,15,.8);min-width:88px}
+.cambar .btn[aria-pressed="true"]{border-color:var(--neon);color:var(--neon)}
+.shutter{width:78px;height:78px;border-radius:50%;background:var(--neon);border:5px solid #fff;outline:3px solid rgba(0,0,0,.5)}
+.shutter:disabled{opacity:.45}
+
 /* ---- Bradford claret and amber ---- */
 :root{--claret:#8c1d3f;--claret-hi:#b3284f}
 .next{background:linear-gradient(160deg,#3a1220 0%,var(--surface) 70%)}
@@ -301,7 +318,7 @@ body.unlocked .lock{display:none}
 
 /* ---- pages and tab bar ---- */
 body:not(.pg-run) [data-page="run"],body:not(.pg-shift) [data-page="shift"],body:not(.pg-week) [data-page="week"],body:not(.pg-set) [data-page="set"]{display:none!important}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;background:rgba(20,24,29,.98);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;background:rgba(23,15,15,.98);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{flex:1;background:none;border:0;color:var(--muted);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;letter-spacing:.02em;min-height:56px}
 .tabs button[aria-current="page"]{color:var(--neon);text-shadow:0 0 8px rgba(255,182,39,.5)}
 .tabs button[aria-current="page"] svg{filter:drop-shadow(0 0 6px rgba(255,182,39,.6))}
@@ -334,11 +351,11 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 #totals.open .tsum .chev{transform:rotate(90deg)}
 #totals:not(.open) .stats,#totals:not(.open) #tLeft,#totals:not(.open) #tActual,#totals:not(.open) .tlinks{display:none}
 #totals{gap:8px;padding:10px 14px}
-.stop.done:not(.open){padding:8px 12px;cursor:pointer}
-.stop.done:not(.open) .row{align-items:center}
-.stop.done:not(.open) .badge{min-width:34px;height:34px;font-size:16px}
-.stop.done:not(.open) .name{font-size:15px}
-.stop.done:not(.open) .addr,.stop.done:not(.open) .acts,.stop.done:not(.open) .leg,.stop.done:not(.open) .note,.stop.done:not(.open) .extras,.stop.done:not(.open) .retry{display:none}
+.stop:is(.done,.fold):not(.open){padding:8px 12px;cursor:pointer}
+.stop:is(.done,.fold):not(.open) .row{align-items:center}
+.stop:is(.done,.fold):not(.open) .badge{min-width:34px;height:34px;font-size:16px}
+.stop:is(.done,.fold):not(.open) .name{font-size:15px}
+.stop:is(.done,.fold):not(.open) :is(.addr,.acts,.leg,.note,.extras,.retry){display:none}
 </style>
 </head>
 <body>
@@ -354,7 +371,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v34</span>
+    <span class="ver" id="appVer" title="App version">v35</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -418,6 +435,11 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       </div>
       <label class="chk"><input type="checkbox" id="sReturn"> Return to base at the end</label>
       <div class="setrow">
+        <div class="field"><label class="label" for="sFrom">Start from</label><input id="sFrom" autocomplete="off" style="text-transform:uppercase" placeholder="Base"></div>
+        <div class="field"><label class="label" for="sTo">Finish at</label><input id="sTo" autocomplete="off" style="text-transform:uppercase" placeholder="Base"></div>
+      </div>
+      <div class="hint">Staying away? Put the hotel's postcode in <b>Finish at</b>. The next day starts from there by itself. Leave both empty for a normal day.</div>
+      <div class="setrow">
         <div class="field"><label class="label" for="sOdoA">Van miles start</label><input id="sOdoA" inputmode="numeric" class="num" placeholder="Odometer"></div>
         <div class="field"><label class="label" for="sOdoB">Van miles end</label><input id="sOdoB" inputmode="numeric" class="num" placeholder="Odometer"></div>
         <div class="field" style="justify-content:flex-end"><button type="button" class="btn small" id="setDone">Back to run</button></div>
@@ -433,6 +455,14 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       <button class="btn" type="submit">Save</button>
     </form>
     <div class="hint" id="codeHint"></div>
+  </section>
+  <section class="totals" data-page="set" aria-label="Backup">
+    <span class="label">Backup</span>
+    <div class="hint">Your runs, hours and settings are only on this phone. Save a copy now and then and send it to yourself, so a lost phone doesn't lose them.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn grow" id="bkSave">Save backup</button><button type="button" class="btn grow" id="bkLoad">Restore</button></div>
+    <div id="bkAsk" class="merge" hidden></div>
+    <div class="hint" id="bkHint"></div>
+    <input type="file" id="bkIn" hidden>
   </section>
   <section class="totals" data-page="set" aria-label="Van check">
     <span class="label">Van check</span>
@@ -468,6 +498,18 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   <div class="status" id="status"></div>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
   <input type="file" id="galIn" accept="image/*" multiple hidden>
+</div>
+
+<div class="cam" id="cam" role="dialog" aria-label="Scan the delivery address" hidden>
+  <video id="camVid" playsinline muted autoplay></video>
+  <div class="camframe" id="camFrame"><i></i><i></i><i></i><i></i></div>
+  <div class="camtip" id="camTip">Fit the whole address inside the box</div>
+  <div class="camerr" id="camErr" hidden></div>
+  <div class="cambar">
+    <button type="button" class="btn" id="camClose">Close</button>
+    <button type="button" class="shutter" id="camShoot" aria-label="Take the picture"></button>
+    <button type="button" class="btn" id="camTorch" aria-pressed="false">Light</button>
+  </div>
 </div>
 
 <div class="sheet" id="mailSheet" hidden>
@@ -526,6 +568,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       <div class="offrow"><span></span><span class="label" style="text-transform:none">Start</span><span class="label" style="text-transform:none">Finish</span></div>
       <div id="hrOfficial" style="display:flex;flex-direction:column;gap:6px"></div>
       <div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label class="label" for="hrPaid">Paid break (mins)</label><input id="hrPaid" inputmode="numeric" class="num"></div><div class="field" style="justify-content:flex-end"><button type="button" class="btn small" data-act="hr-off-copy">Copy Monday to Tue–Fri</button></div></div>
+      <div class="field" id="hrFromBox"><label class="label" for="hrFrom">These hours start from</label><input id="hrFrom" type="date"><span class="hint">Days before this keep the hours they were worked under.</span></div>
       <div id="hrOffErr" class="err" hidden></div>
       <button type="button" class="btn primary" data-act="hr-off-save">Save official hours</button>
     </details>
@@ -549,6 +592,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   <form class="panel" id="form" novalidate>
     <h2 id="sheetTitle">Check the drop</h2>
     <img id="thumb" class="thumb" alt="Photo of the delivery note" hidden>
+    <div id="thumbNote" class="hint" style="margin-top:-8px" hidden>This is the whole picture the app reads.</div>
     <div id="reading" class="reading" hidden><span class="spin"></span><span id="readingText">Reading the delivery note…</span></div>
     <div id="formErr" class="err" hidden></div>
     <div class="pair">
@@ -573,7 +617,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       <button class="btn primary grow" id="saveBtn" type="submit">Add drop</button>
       <button class="btn grow" id="saveNextBtn" type="button">Add &amp; scan next</button>
     </div>
-    <button class="btn" id="cancelBtn" type="button">Discard</button>
+    <div style="display:flex;gap:10px"><button class="btn grow" id="againBtn" type="button" hidden>Scan again</button><button class="btn grow" id="cancelBtn" type="button">Discard</button></div>
     <div class="hint" id="queueHint" hidden></div>
   </form>
 </div>
@@ -789,8 +833,10 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   const fmtT = min => { min = Math.round(min); const h = Math.floor(min/60), m = min%60; return h ? h+"h "+String(m).padStart(2,"0")+"m" : m+"m"; };
   const clock = ms => new Date(ms).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 
+  const startPc = () => S().from || S().depot;
+  const endPc = () => S().to || (S().back ? S().depot : "");
   function planEst(){
-    const set = S(), all = routeOrder(), depot = locate(set.depot), stopM = Number(set.stopMins) || 0;
+    const set = S(), all = routeOrder(), depot = locate(startPc()), end = locate(endPc()), stopM = Number(set.stopMins) || 0;
     const legs = {}, total = { mi:0, min:0 }, left = { mi:0, min:0 }, missing = [];
     let prev = depot, firstId = null;
     for (const s of all){
@@ -801,12 +847,12 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       prev = here;
     }
     let backLeg = null;
-    if (set.back && depot && prev && prev !== depot){ backLeg = legOf(prev, depot); total.mi += backLeg.mi; total.min += backLeg.min; }
+    if (end && prev && prev !== depot){ backLeg = legOf(prev, end); total.mi += backLeg.mi; total.min += backLeg.min; }
     let pos = depot;
     for (const s of all) if (s.done){ const h = locate(pcOf(s)); if (h) pos = h; }
     const open = all.filter(s => !s.done);
     for (const s of open){ const h = locate(pcOf(s)); if (!h) continue; if (pos){ const l = legOf(pos, h); left.mi += l.mi; left.min += l.min; } pos = h; }
-    if (!state.returnedAt && set.back && depot && pos && pos !== depot){ const l = legOf(pos, depot); left.mi += l.mi; left.min += l.min; }
+    if (!state.returnedAt && end && pos && pos !== depot){ const l = legOf(pos, end); left.mi += l.mi; left.min += l.min; }
     return { legs, firstId, backLeg, total, left, missing, depot, stopsMin: all.length * stopM, openStopsMin: open.length * stopM, openN: open.length };
   }
 
@@ -817,12 +863,12 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   try { gRes = JSON.parse(localStorage.getItem(RC) || "{}") || {}; } catch { gRes = {}; }
   function routePts(){
     const set = S(), pts = [];
-    if (set.depot) pts.push({ id:"depot", a: normPc(set.depot) + ", UK" });
+    if (startPc()) pts.push({ id:"depot", a: normPc(startPc()) + ", UK" });
     for (const s of routeOrder()){
       const a = pcOf(s) ? cleanPc(pcOf(s)) + ", UK" : (s.address ? s.address + ", UK" : "");
       if (a) pts.push({ id: s.id, a });
     }
-    if (set.back && set.depot && pts.length > 1) pts.push({ id:"back", a: normPc(set.depot) + ", UK" });
+    if (endPc() && pts.length > 1) pts.push({ id:"back", a: normPc(endPc()) + ", UK" });
     return pts;
   }
   const sigOf = pts => pts.map(p => p.id + "=" + p.a).join("|");
@@ -878,7 +924,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     open.forEach(s => { const l = g.legs[s.id]; if (l){ left.mi += l.mi; left.min += l.min; } });
     if (!state.returnedAt && g.back){ left.mi += g.back.mi; left.min += g.back.min; }
     const missing = all.filter(s => !s.postcode && !s.address).map(s => s.drop);
-    return { legs: g.legs, firstId: g.firstId, backLeg: g.back, total, left, missing, depot: set.depot ? true : null,
+    return { legs: g.legs, firstId: g.firstId, backLeg: g.back, total, left, missing, depot: startPc() ? true : null,
       stopsMin: all.length * stopM, openStopsMin: open.length * stopM, openN: open.length, source: "google" };
   }
 
@@ -898,13 +944,13 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     let act = "";
     if (state.startedAt){
       const end = state.finishedAt || Date.now();
-      act = '<span>On the road: <b>'+fmtT((end - state.startedAt)/60000)+'</b> (from '+clock(state.startedAt)+(state.finishedAt?' to '+clock(state.finishedAt):'')+')</span>'+(state.returnedAt ? '<span>Back at base <b>'+clock(state.returnedAt)+'</b></span>' : '');
+      act = '<span>On the road: <b>'+fmtT((end - state.startedAt)/60000)+'</b> (from '+clock(state.startedAt)+(state.finishedAt?' to '+clock(state.finishedAt):'')+')</span>'+(state.returnedAt ? '<span>'+endDone()+' <b>'+clock(state.returnedAt)+'</b></span>' : '');
     }
     const a = parseFloat(set.odoA), b = parseFloat(set.odoB);
     if (Number.isFinite(a) && Number.isFinite(b) && b >= a) act += '<span>Van mileage: <b>'+Math.round(b - a)+' mi</b></span>';
     $("tActual").innerHTML = act;
     const warn = [];
-    if (!p.depot) warn.push(set.depot ? "Base postcode not recognised." : "Add your base postcode in Settings to include the drive out and back.");
+    if (!p.depot) warn.push(startPc() ? "Start postcode "+normPc(startPc())+" not recognised." : "Add your base postcode in Settings to include the drive out and back.");
     if (p.missing.length) warn.push("Not counted: " + p.missing.map(n => { const st = all.find(x => x.drop === n), pc = st && pcOf(st); return "drop " + n + (pc ? " (postcode " + normPc(pc) + " not recognised, check it in Edit)" : " (no postcode, add one in Edit)"); }).join("; ") + ".");
     if (GKEY && p.source !== "google" && gErr) warn.push(gErr);
     else if (GKEY && p.source !== "google" && gPending) warn.push("Getting road miles from Google…");
@@ -915,11 +961,11 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       return;
     }
     $("tWarn").innerHTML = warn.length ? '<span style="color:var(--warn)">'+esc(warn.join(" "))+'</span>' : "";
-    $("tFrom").textContent = p.depot ? "From "+normPc(set.depot)+(set.back ? ", back to base" : ", ending at last drop") : "From first drop";
+    $("tFrom").textContent = p.depot ? "From "+normPc(startPc())+(set.to ? ", finishing at "+normPc(set.to) : set.back ? ", back to base" : ", ending at last drop") : "From first drop";
   }
 
   if (GKEY) { const h = document.getElementById("setHint"); if (h) h.textContent = "Road miles and drive times come from Google (without live traffic). Road factor only applies if Google can't be reached. Enter the van's odometer for the real mileage."; }
-  function fillSettings(){ const set = S(); $("sDepot").value = set.depot; $("sStop").value = set.stopMins; $("sFactor").value = set.factor; $("sReturn").checked = !!set.back; $("sOdoA").value = set.odoA; $("sOdoB").value = set.odoB; $("sDriver").value = set.driver || ""; $("sVan").value = set.van || ""; }
+  function fillSettings(){ const set = S(); $("sDepot").value = set.depot; $("sStop").value = set.stopMins; $("sFactor").value = set.factor; $("sReturn").checked = !!set.back; $("sFrom").value = set.from || ""; $("sTo").value = set.to || ""; $("sOdoA").value = set.odoA; $("sOdoB").value = set.odoB; $("sDriver").value = set.driver || ""; $("sVan").value = set.van || ""; }
   $("setBtn").onclick = () => setTab("set");
   $("setDone").onclick = () => setTab("run");
   $("sVanCheck").onchange = e => { try { localStorage.setItem(LS + ".vancheck", e.target.checked ? "on" : "off"); } catch {} render(); status(e.target.checked ? "Van check turned on." : "Van check turned off."); setTimeout(() => status(""), 3000); };
@@ -936,7 +982,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     $("weekSheet").hidden = t !== "week"; $("hoursSheet").hidden = t !== "shift";
     if (t === "week") openWeek();
     if (t === "shift"){ openHours(); renderShift(); }
-    if (t === "set"){ fillSettings(); showCode(); $("sVanCheck").checked = vanOn(); }
+    if (t === "set"){ fillSettings(); showCode(); bkHint(); $("sVanCheck").checked = vanOn(); }
     if (t === "run") render();
     window.scrollTo(0, 0);
   }
@@ -945,19 +991,55 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   // delivered drops fold to one line; tap one to see its details again
   const openDone = new Set();
   document.addEventListener("click", e => {
-    const li = e.target.closest(".stop.done[data-sid]"); if (!li || e.target.closest(".acts, a, button, .confirm")) return;
+    const li = e.target.closest(".stop.done[data-sid], .stop.fold[data-sid]"); if (!li || e.target.closest(".acts, a, button, .confirm")) return;
     const id = li.dataset.sid; if (openDone.has(id)) openDone.delete(id); else openDone.add(id); li.classList.toggle("open", openDone.has(id));
   });
+  // ---- backup: everything the app keeps on the phone, except the access code ----
+  const BK_KEYS = ["", ".days", ".me", ".maps", ".vancheck", ".pcll"].map(k => LS + k);
+  function bkHint(t){ let at = 0; try { at = +localStorage.getItem(LS + ".backupAt") || 0; } catch {}
+    $("bkHint").textContent = t || (at ? "Last backup saved " + new Date(at).toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"long" }) + "." : "No backup saved yet."); }
+  $("bkSave").onclick = async () => {
+    archive();
+    const data = {}; BK_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) data[k] = v; });
+    const name = "Drop Runner backup " + todayKey() + ".txt", blob = new Blob([JSON.stringify({ app: "drop-runner", made: Date.now(), data })], { type: "text/plain" });
+    const file = new File([blob], name, { type: "text/plain" });
+    let shared = false;
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); shared = true; } } catch (e){ if (e && e.name === "AbortError") return; }
+    if (!shared) saveBlobFile(blob, name, "Backup saved to your downloads. Send it to yourself to be safe.");
+    try { localStorage.setItem(LS + ".backupAt", Date.now()); } catch {}
+    bkHint();
+  };
+  $("bkLoad").onclick = () => $("bkIn").click();
+  let bkData = null;
+  $("bkIn").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    bkData = null; $("bkAsk").hidden = true;
+    try {
+      const j = JSON.parse(await f.text()); if (j.app !== "drop-runner" || !j.data) throw 0;
+      const d = {}; BK_KEYS.forEach(k => { if (typeof j.data[k] === "string"){ if (/\.(maps|vancheck)$/.test(k)) d[k] = j.data[k]; else d[k] = JSON.stringify(JSON.parse(j.data[k])); } });
+      const st = JSON.parse(d[LS] || "null"); if (!st || !Array.isArray(st.stops)) throw 0;
+      const n = Object.keys(JSON.parse(d[LS + ".days"] || "{}")).length;
+      bkData = d;
+      $("bkAsk").innerHTML = '<div>Backup from <b>'+esc(new Date(+j.made || 0).toLocaleString("en-GB", { dateStyle:"medium", timeStyle:"short" }))+'</b> with '+n+' day'+(n === 1 ? '' : 's')+' of history. Restoring it <b>replaces</b> the runs, hours and settings on this phone.</div><div class="acts"><button type="button" class="btn small primary" id="bkYes">Restore it</button><button type="button" class="btn small" id="bkNo">Cancel</button></div>';
+      $("bkAsk").hidden = false;
+      $("bkNo").onclick = () => { bkData = null; $("bkAsk").hidden = true; };
+      $("bkYes").onclick = () => {
+        const was = {}; BK_KEYS.forEach(k => was[k] = localStorage.getItem(k));
+        try { clearTimeout(setTimer); BK_KEYS.forEach(k => { if (k in bkData) localStorage.setItem(k, bkData[k]); else localStorage.removeItem(k); }); location.reload(); }
+        catch { BK_KEYS.forEach(k => { try { if (was[k] != null) localStorage.setItem(k, was[k]); } catch {} }); bkHint("There wasn't room on the phone to restore that. Nothing was changed."); }
+      };
+    } catch { bkHint("That file isn't a Drop Runner backup. Nothing was changed."); }
+  };
   let setTimer = null;
   function readSettings(){
     const set = S();
-    set.depot = normPc($("sDepot").value);
+    set.depot = normPc($("sDepot").value); set.from = normPc($("sFrom").value); set.to = normPc($("sTo").value);
     const sm = parseFloat($("sStop").value); set.stopMins = Number.isFinite(sm) && sm >= 0 ? sm : 10;
     const f = parseFloat($("sFactor").value); set.factor = Number.isFinite(f) && f >= 1 && f <= 2 ? f : 1.3;
     set.back = $("sReturn").checked; set.odoA = $("sOdoA").value.trim(); set.odoB = $("sOdoB").value.trim(); set.driver = $("sDriver").value.trim(); set.van = $("sVan").value.trim().toUpperCase();
     renderTotals(); renderWho(); clearTimeout(setTimer); setTimer = setTimeout(persist, 800);
   }
-  ["sDepot","sStop","sFactor","sOdoA","sOdoB","sDriver","sVan"].forEach(id => $(id).addEventListener("input", readSettings));
+  ["sDepot","sFrom","sTo","sStop","sFactor","sOdoA","sOdoB","sDriver","sVan"].forEach(id => $(id).addEventListener("input", readSettings));
   $("sReturn").addEventListener("change", readSettings);
   setInterval(() => { if (state.startedAt && !state.finishedAt && !$("totals").hidden) renderTotals(); }, 60000);
   // Change the start and finish times after the day is finished (e.g. Finish was tapped at home, not at base).
@@ -966,7 +1048,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   function timesBox(){
     return '<div class="skipbox"><div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))">'
       + '<div class="field"><label class="label" for="tStart">Started</label><input id="tStart" type="time" class="num" value="'+(state.startedAt ? hhmm(state.startedAt) : '')+'"></div>'
-      + '<div class="field"><label class="label" for="tEnd">'+(state.returnedAt ? 'Back at base' : 'Finished')+'</label><input id="tEnd" type="time" class="num" value="'+hhmm(state.finishedAt)+'"></div></div>'
+      + '<div class="field"><label class="label" for="tEnd">'+(state.returnedAt ? endDone() : 'Finished')+'</label><input id="tEnd" type="time" class="num" value="'+hhmm(state.finishedAt)+'"></div></div>'
       + '<div id="tErr" class="err" hidden></div>'
       + '<div class="acts"><button class="btn primary grow" data-act="times-save">Save times</button><button class="btn" data-act="times-cancel">Cancel</button></div></div>';
   }
@@ -980,7 +1062,10 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     timesEdit = false; persist(); return true;
   }
   function markStart(){ if (!state.startedAt){ state.startedAt = Date.now(); persist(); } }
-  const returnsToBase = () => !!(S().back && S().depot);
+  // where today's run starts and ends: base, unless another postcode is set (a hotel, say)
+  const returnsToBase = () => !!endPc();
+  const endName = () => S().to ? "Finish point" : "Back to base";
+  const endDone = () => S().to ? "Arrived" : "Back at base";
   function checkFinish(){
     const all = state.stops, done = all.length && all.every(s => s.done);
     if (done){
@@ -1048,17 +1133,20 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   if (me.paidBrk == null) me.paidBrk = 30; if (me.adj == null) me.adj = 0;
   const saveMe = () => { try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch {} };
   const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  const officialOf = k => { const h = me.hours[dateOf(k).getDay()]; if (!h || !h.s || !h.e) return null; const a = tAt(k, h.s), b = tAt(k, h.e); return a != null && b > a ? { s: a, e: b, mins: (b - a) / 60000 } : null; };
+  // Official hours are kept with the day they start from, so changing them never alters days already worked.
+  if (!Array.isArray(me.hist) || !me.hist.length) me.hist = Object.keys(me.hours).length ? [{ from: "0000-00-00", hours: me.hours, paidBrk: me.paidBrk }] : [];
+  const rulesOf = k => me.hist.filter(x => x.from <= k).pop() || me.hist[0] || { hours: me.hours, paidBrk: me.paidBrk };
+  const officialOf = k => { const h = rulesOf(k).hours[dateOf(k).getDay()]; if (!h || !h.s || !h.e) return null; const a = tAt(k, h.s), b = tAt(k, h.e); return a != null && b > a ? { s: a, e: b, mins: (b - a) / 60000 } : null; };
   const hasOfficial = () => Object.values(me.hours).some(h => h && h.s && h.e);
   // paid break: breaks up to the allowance count as work; anything over it comes off
-  const paidWorked = (sh, live) => !sh || !sh.in ? 0 : Math.max(0, ((sh.out || (live ? Date.now() : sh.in)) - sh.in) / 60000 - Math.max(0, breakMins(sh) - (Number(me.paidBrk) || 0)));
+  const paidWorked = (sh, live, k) => !sh || !sh.in ? 0 : Math.max(0, ((sh.out || (live ? Date.now() : sh.in)) - sh.in) / 60000 - Math.max(0, breakMins(sh) - (Number(rulesOf(k || state.date).paidBrk) || 0)));
   function dayDiff(k, r){
     const mark = me.marks[k], off = officialOf(k), sh = r && r.shift;
     if (mark) return { kind: mark, diff: 0, off };
     if (!sh || !sh.in) return { kind: "none", diff: 0, off };
     const live = k === todayKey();
-    if (!sh.out) return { kind: live ? "live" : "open", diff: null, worked: paidWorked(sh, live), off };
-    const worked = paidWorked(sh);
+    if (!sh.out) return { kind: live ? "live" : "open", diff: null, worked: paidWorked(sh, live, k), off };
+    const worked = paidWorked(sh, false, k);
     return { kind: "done", worked, off, diff: !hasOfficial() ? null : worked - (off ? off.mins : 0) };
   }
   function syncLedger(){
@@ -1072,7 +1160,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   const sgnHtml = m => '<span class="'+(m >= 0 ? 'pos' : 'neg')+'">'+sgn(m)+'</span>';
 
   // ---- day history ----
-  const SET_KEEP = ["driver","van","depot","back","odoA","odoB","stopMins"];
+  const SET_KEEP = ["driver","van","depot","back","from","to","odoA","odoB","stopMins"];
   function summaryNow(){
     const all = state.stops || [];
     const out = { total: all.length, delivered: all.filter(delivered).length, failed: all.filter(s => s.failed).length, miles: null, driveMin: null, src: "est" };
@@ -1138,14 +1226,25 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   }
   // Moving on to a new day: a finished or clocked day is filed away and a fresh run starts;
   // drops loaded the night before (nothing done, no shift) carry over to today.
+  // Anything not delivered comes along (an overnight run, or notes scanned the evening before) and is
+  // taken off the old day, so no drop is lost or counted twice. Returns how many came along.
   function rollDay(){
-    const today = todayKey(); if (state.date === today) return;
-    archive();
-    const old = state, all = old.stops || [];
-    const fresh = old.shift || old.finishedAt || !all.length || all.every(s => s.done) || all.some(s => s.done);
-    if (fresh) state = { date: today, stops: [], settings: { ...S(), odoA:"", odoB:"" } };
-    else { if (days[old.date] && !days[old.date].shift && !days[old.date].check){ delete days[old.date]; saveDays(); } state.date = today; delete state.check; }
+    const today = todayKey(); if (state.date === today) return 0;
+    const old = state, oldKey = old.date;
+    const carry = routeOrder().filter(s => !s.done && !s.example), set = { ...S(), odoA:"", odoB:"" };
+    // slept somewhere else: the new day starts from where the last one ended
+    const worked = old.startedAt || old.stops.some(s => s.done);
+    if (worked){ set.from = set.to || ""; set.to = ""; }
+    old.stops = old.stops.filter(s => s.done);
+    if (old.stops.length || old.shift || (old.check && !old.check.skipped)) archive();
+    else { delete days[oldKey]; saveDays(); }
+    carry.forEach(s => { unskip(s); delete s.pos; delete s.moved; });
+    state = { date: today, stops: carry, settings: set };
+    if (!carry.every((s, i, a) => !i || byDrop(a[i - 1], s) <= 0)) setOrder(carry);
+    persist();
+    return carry.length;
   }
+  const carriedMsg = n => n ? " " + n + " unfinished drop" + (n > 1 ? "s" : "") + " brought over." : "";
 
   // ---- shift card ----
   let shiftAsk = "", shiftEdit = false;
@@ -1384,7 +1483,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   function fillOfficial(){
     $("hrOfficial").innerHTML = [1,2,3,4,5,6,0].map(d => { const h = me.hours[d] || {};
       return '<div class="offrow"><span>'+DOW[d].slice(0,3)+'</span><input type="time" class="num" data-off-s="'+d+'" value="'+(h.s || '')+'" aria-label="'+DOW[d]+' start"><input type="time" class="num" data-off-e="'+d+'" value="'+(h.e || '')+'" aria-label="'+DOW[d]+' finish"></div>'; }).join("");
-    $("hrPaid").value = me.paidBrk;
+    $("hrPaid").value = me.paidBrk; $("hrFrom").value = todayKey(); $("hrFromBox").hidden = !me.hist.length;
   }
   function saveOfficial(){
     const hours = {}; let bad = "";
@@ -1393,7 +1492,10 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const pb = parseFloat($("hrPaid").value || "0");
     if (!Number.isFinite(pb) || pb < 0 || pb > 180) bad = "Paid break should be minutes, e.g. 30.";
     if (bad){ $("hrOffErr").textContent = bad; $("hrOffErr").hidden = false; return; }
-    $("hrOffErr").hidden = true; me.hours = hours; me.paidBrk = pb; syncLedger(); renderHours(); renderShift();
+    $("hrOffErr").hidden = true;
+    const first = !me.hist.length, from = first ? "0000-00-00" : ($("hrFrom").value || todayKey());
+    me.hist = me.hist.filter(x => x.from < from).concat([{ from, hours, paidBrk: pb }]);
+    me.hours = hours; me.paidBrk = pb; syncLedger(); renderHours(); renderShift();
     status("Official hours saved."); setTimeout(() => status(""), 3000);
   }
   function openHours(){ hrOff = 0; hrEdit = ""; hrAsk = ""; archive(); syncLedger(); fillOfficial(); $("hrSet").open = !hasOfficial(); renderHours(); $("hoursSheet").hidden = false; $("hoursSheet").querySelector(".panel").scrollTop = 0; }
@@ -1592,7 +1694,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const a = t.dataset.act, k = t.dataset.k;
     const after = () => { e.stopImmediatePropagation(); };
     switch (a){
-      case "clock-in": rollDay(); if (!state.shift || !state.shift.in || state.shift.out) state.shift = { in: Date.now(), breaks: [] }; shiftAsk = ""; shiftEdit = false; persist(); if (vanOn()) openCheck(); setTab("run"); status("Clocked in at " + hm(state.shift.in) + "."); setTimeout(() => status(""), 4000); return after();
+      case "clock-in": { const came = rollDay(); if (!state.shift || !state.shift.in || state.shift.out) state.shift = { in: Date.now(), breaks: [] }; shiftAsk = ""; shiftEdit = false; persist(); if (vanOn()) openCheck(); setTab("run"); status("Clocked in at " + hm(state.shift.in) + "." + carriedMsg(came)); setTimeout(() => status(""), 6000); return after(); }
       case "break": { const sh = state.shift; if (!sh) return after(); sh.breaks = sh.breaks || [];
         if (onBreak(sh)){ sh.breaks[sh.breaks.length - 1].e = Date.now(); clearTimeout(brkTimer); }
         else {
@@ -1674,7 +1776,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const b = $("banner");
     if (all.length && state.date !== todayKey()){
       b.hidden = false;
-      b.innerHTML = '<div>These drops are from <b>'+esc(fmtDay(state.date))+'</b>.</div><div class="acts"><button class="btn small" data-act="newday">Start a fresh run for today</button><button class="btn small" data-act="keepday">Keep them</button></div>';
+      const un = all.filter(s => !s.done && !s.example).length;
+      b.innerHTML = '<div>These drops are from <b>'+esc(fmtDay(state.date))+'</b>.'+(un ? ' <b>'+un+'</b> still to deliver.' : '')+'</div><div class="acts">'
+        + (un ? '<button class="btn small primary" data-act="keepday">Bring '+un+' to today</button>' : '') + '<button class="btn small" data-act="newday">Start an empty run</button></div>';
     } else b.hidden = true;
 
     // next sign
@@ -1694,16 +1798,16 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       nb.hidden = false;
       const pb = plan(), bl = pb.backLeg, dn = all.filter(delivered).length, doneTxt = dn === all.length ? 'All '+all.length+' drops delivered' : dn+' of '+all.length+' delivered';
       if (!state.finishedAt && returnsToBase()){
-        nb.innerHTML = '<div class="row"><span class="badge">⌂</span><div style="min-width:0"><div class="eyebrow">'+doneTxt+' · last leg</div><h2>Back to base</h2>'
+        nb.innerHTML = '<div class="row"><span class="badge">⌂</span><div style="min-width:0"><div class="eyebrow">'+doneTxt+' · last leg</div><h2>'+endName()+'</h2>'
           + (bl ? '<div class="addr">'+fmtMi(bl.mi)+' mi · '+(pb.source === 'google' ? '' : 'about ')+fmtT(bl.min)+'</div>' : '')
-          + '<span class="pc">'+esc(normPc(S().depot))+'</span></div></div>'
-          + '<div class="acts"><a class="btn primary grow" target="_blank" rel="noopener" href="'+esc(dirUrl({ postcode: S().depot }))+'">Directions</a><button class="btn ghost-on-sign grow" data-act="finish">Back at base · finish day</button></div>';
+          + '<span class="pc">'+esc(normPc(endPc()))+'</span></div></div>'
+          + '<div class="acts"><a class="btn primary grow" target="_blank" rel="noopener" href="'+esc(dirUrl({ postcode: endPc() }))+'">Directions</a><button class="btn ghost-on-sign grow" data-act="finish">'+endDone()+' · finish day</button></div>';
       } else if (!state.finishedAt){
         nb.innerHTML = '<div class="row"><span class="badge">✓</span><div><div class="eyebrow">Last drop done</div><h2>'+doneTxt+'</h2><div class="addr">Tap Finish day to stop the clock.</div></div></div>'
           + '<div class="acts"><button class="btn primary grow" data-act="finish">Finish day</button></div>';
       } else {
         const undone = all.filter(s => !delivered(s)).length;
-        nb.innerHTML = '<div class="row"><span class="badge">✓</span><div><div class="eyebrow">Day finished '+clock(state.finishedAt)+(state.returnedAt ? ' · back at base' : '')+'</div><h2>'+(undone ? (all.length-undone)+' of '+all.length+' drops delivered' : 'All '+all.length+' drops delivered')+'</h2>'
+        nb.innerHTML = '<div class="row"><span class="badge">✓</span><div><div class="eyebrow">Day finished '+clock(state.finishedAt)+(state.returnedAt ? ' · '+endDone().toLowerCase() : '')+'</div><h2>'+(undone ? (all.length-undone)+' of '+all.length+' drops delivered' : 'All '+all.length+' drops delivered')+'</h2>'
           + (state.startedAt ? '<div class="addr">On the road '+fmtT((state.finishedAt - state.startedAt)/60000)+'</div>' : '') + '</div></div>'
           + '<div class="acts"><button class="btn primary grow" data-act="week-open">Week report</button><button class="btn ghost-on-sign" data-act="report">PDF</button><button class="btn ghost-on-sign" data-act="csv">CSV</button><button class="btn ghost-on-sign" data-act="times">Change times</button><button class="btn ghost-on-sign" data-act="reopen">Reopen day</button></div>'
           + (timesEdit ? timesBox() : '')
@@ -1725,29 +1829,30 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     $("list").innerHTML = all.map(s => {
       const isNext = nxt && s.id === nxt.id;
       const conf = pendingConfirm === s.id;
-      return '<li class="stop'+(s.done?' done':'')+(s.done && openDone.has(String(s.id))?' open':'')+(s.failed?' failed':'')+(isNext?' is-next':'')+'" data-sid="'+esc(s.id)+'"><div class="row"><span class="badge num">'+s.drop+'</span><div class="info">'
-        + '<div class="name">'+esc(s.name||"Unnamed drop")+' '+(s.example?'<span class="chip ex">Example</span>':'')+(noteCount(s)>1?' <span class="chip many">⚠ '+noteCount(s)+' notes</span>':'')+(s.moved && !s.done?' <span class="chip moved">Moved</span>':'')+(s.failed?' <span class="chip fail">Can\'t deliver'+(s.failReason?' · '+esc(s.failReason):'')+'</span>':s.done?' <span class="chip ok">Delivered '+esc(s.doneAt||"")+'</span>':s.skipped?' <span class="chip skipped">Skipped '+esc(s.skipTime||"")+(s.skipReason?' · '+esc(s.skipReason):'')+'</span>':'')+'</div>'
+      return '<li class="stop'+(s.done?' done':'')+(s.done && openDone.has(String(s.id))?' open':'')+(s.failed?' failed':'')+(isNext?' is-next':'')+(isNext && !reorderMode && !conf && !state.finishedAt ? ' fold'+(openDone.has(String(s.id))?' open':'') : '')+'" data-sid="'+esc(s.id)+'"><div class="row"><span class="badge num">'+s.drop+'</span><div class="info">'
+        + '<div class="name">'+esc(s.name||"Unnamed drop")+' '+(s.example?'<span class="chip ex">Example</span>':'')+(noteCount(s)>1?' <span class="chip many">⚠ '+noteCount(s)+' notes</span>':'')+(isNext && !state.finishedAt?' <span class="chip moved">Next</span>':s.moved && !s.done?' <span class="chip moved">Moved</span>':'')+(s.failed?' <span class="chip fail">Can\'t deliver'+(s.failReason?' · '+esc(s.failReason):'')+'</span>':s.done?' <span class="chip ok">Delivered '+esc(s.doneAt||"")+'</span>':s.skipped?' <span class="chip skipped">Skipped '+esc(s.skipTime||"")+(s.skipReason?' · '+esc(s.skipReason):'')+'</span>':'')+'</div>'
         + '<div class="addr">'+esc(s.address)+(s.postcode?' · <span class="pcs">'+esc(s.postcode)+'</span>':'')+'</div>'
         + (s.phone ? '<div class="addr num">'+esc(s.phone)+'</div>' : '')
         + (PCDB && !s.done && !locate(pcOf(s)) ? '<div class="retry">'+(pcOf(s) ? 'Postcode '+esc(normPc(pcOf(s)))+' not recognised · check it in Edit' : 'No postcode · add one in Edit')+'</div>' : '')
         + (otherNames(s).length ? '<div class="extras">Also for: '+esc(otherNames(s).join(", "))+'</div>' : '')
         + (s.note ? '<span class="note">'+esc(s.note)+'</span>' : '')
-        + (legsNow.legs[s.id] ? '<div class="leg">'+fmtMi(legsNow.legs[s.id].mi)+' mi · '+(legsNow.source === 'google' ? '' : 'about ')+fmtT(legsNow.legs[s.id].min)+' from '+(s.id === legsNow.firstId ? 'base' : 'previous drop')+'</div>' : '')
+        + (legsNow.legs[s.id] ? '<div class="leg">'+fmtMi(legsNow.legs[s.id].mi)+' mi · '+(legsNow.source === 'google' ? '' : 'about ')+fmtT(legsNow.legs[s.id].min)+' from '+(s.id === legsNow.firstId ? (S().from ? normPc(S().from) : 'base') : 'previous drop')+'</div>' : '')
         + '</div></div>'
         + (reorderMode && !s.done ? '<div class="acts"><button class="btn small mv" data-act="mv-up" data-id="'+s.id+'" aria-label="Move drop '+s.drop+' up">▲ Up</button><button class="btn small mv" data-act="mv-down" data-id="'+s.id+'" aria-label="Move drop '+s.drop+' down">▼ Down</button></div>'
           : conf ? '<div class="confirm">Remove drop '+s.drop+'?<button class="btn small danger" data-act="del-yes" data-id="'+s.id+'">Remove</button><button class="btn small" data-act="del-no">Keep</button></div>'
           : '<div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+esc(dirUrl(s))+'">Directions</a>'
             + '<button class="btn small" data-act="'+(s.done?'undo':'done')+'" data-id="'+s.id+'">'+(s.failed?'Undo':s.done?'Not delivered':'Delivered')+'</button>'
             + (!s.done && !isNext ? '<button class="btn small donext" data-act="do-next" data-id="'+s.id+'">Do next</button>' : '')
-            + '<button class="btn small" data-act="edit" data-id="'+s.id+'">Edit</button>'
-            + '<button class="btn small" data-act="del" data-id="'+s.id+'" aria-label="Remove drop '+s.drop+'">Remove</button></div>')
+            + (moreFor === s.id ? '<button class="btn small" data-act="edit" data-id="'+s.id+'">Edit</button>'
+              + '<button class="btn small danger" data-act="del" data-id="'+s.id+'" aria-label="Remove drop '+s.drop+'">Remove</button>'
+              : '<button class="btn small" data-act="more" data-id="'+s.id+'" aria-label="More for drop '+s.drop+'">More</button>') + '</div>')
         + '</li>';
     }).join("") + (returnsToBase() && all.length ? '<li class="stop'+(state.returnedAt?' done':'')+(!nxt && !state.returnedAt?' is-next':'')+'"><div class="row"><span class="badge">⌂</span><div class="info">'
-      + '<div class="name">Back to base'+(state.returnedAt?' <span class="chip ok">Back '+clock(state.returnedAt)+'</span>':'')+'</div>'
-      + '<div class="addr"><span class="pcs">'+esc(normPc(S().depot))+'</span></div>'
+      + '<div class="name">'+endName()+(state.returnedAt?' <span class="chip ok">'+(S().to ? 'Arrived ' : 'Back ')+clock(state.returnedAt)+'</span>':'')+'</div>'
+      + '<div class="addr"><span class="pcs">'+esc(normPc(endPc()))+'</span></div>'
       + (legsNow.backLeg ? '<div class="leg">'+fmtMi(legsNow.backLeg.mi)+' mi · '+(legsNow.source === 'google' ? '' : 'about ')+fmtT(legsNow.backLeg.min)+' from last drop</div>' : '')
-      + '</div></div><div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+esc(dirUrl({ postcode: S().depot }))+'">Directions</a>'
-      + (state.finishedAt ? '' : (!nxt ? '<button class="btn small" data-act="finish">'+(returnsToBase() ? 'Back at base · finish day' : 'Finish day')+'</button>' : ''))
+      + '</div></div><div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+esc(dirUrl({ postcode: endPc() }))+'">Directions</a>'
+      + (state.finishedAt ? '' : (!nxt ? '<button class="btn small" data-act="finish">'+(returnsToBase() ? endDone()+' · finish day' : 'Finish day')+'</button>' : ''))
       + '</div></li>' : '');
 
     renderTotals(); renderWho(); renderShift();
@@ -1761,7 +1866,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   }
 
 
-  let finishAsk = false, skipFor = null, skipPick = "";
+  let moreFor = null, finishAsk = false, skipFor = null, skipPick = "";
   const REASONS = ["Closed", "No one in", "No access or parking", "Wrong address", "Come back later", "Refused"];
   function skipBox(st){
     return '<div class="skipbox"><div class="eyebrow">Why skip drop '+st.drop+'?</div><div class="reasons">'
@@ -1799,9 +1904,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     let y = 38;
     const kv = [
       ["Driver", set.driver || "-"], ["Van", set.van || "-"],
-      ["Base", set.depot ? normPc(set.depot) : "Not set"], ["Return to base", returnsToBase() ? "Yes" : "No"],
+      ["Start", startPc() ? normPc(startPc()) + (set.from ? "" : " (base)") : "Not set"], ["Finish", endPc() ? normPc(endPc()) + (set.to ? "" : " (base)") : "Last drop"],
       ["Started", state.startedAt ? clock(state.startedAt) : "-"],
-      [state.returnedAt ? "Back at base" : "Finished", state.finishedAt ? clock(state.finishedAt) : "Not finished yet"],
+      [state.returnedAt ? endDone() : "Finished", state.finishedAt ? clock(state.finishedAt) : "Not finished yet"],
     ];
     doc.setFontSize(9.5);
     kv.forEach(([k, v], i) => {
@@ -1815,7 +1920,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const onRoad = state.startedAt ? fmtT(((state.finishedAt || Date.now()) - state.startedAt) / 60000) : "-";
     const boxes = [
       ["Drops delivered", deliveredN + " of " + all.length, [failedN ? failedN + " can't deliver" : "", skippedN ? skippedN + " skipped" : "", notes > all.length ? notes + " notes" : ""].filter(Boolean).join(", ")],
-      [google ? "Road miles" : "Miles (est.)", fmtMi(p.total.mi), returnsToBase() ? "incl. return to base" : "no return leg"],
+      [google ? "Road miles" : "Miles (est.)", fmtMi(p.total.mi), returnsToBase() ? (set.to ? "incl. finish point" : "incl. return to base") : "no return leg"],
       [google ? "Driving time" : "Driving (est.)", fmtT(p.total.min), "plus " + fmtT(p.stopsMin) + " at drops"],
       ["Time on the road", onRoad, "Van odometer: " + odo],
     ];
@@ -1844,7 +1949,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     });
     if (returnsToBase() && all.length){
       const l = p.backLeg;
-      rows.push(["", "Back to base", "", normPc(set.depot), "", state.returnedAt ? clock(state.returnedAt) : "Not back yet", l ? fmtMi(l.mi) + " mi\n" + fmtT(l.min) : "-"]);
+      rows.push(["", endName(), "", normPc(endPc()), "", state.returnedAt ? clock(state.returnedAt) : "Not there yet", l ? fmtMi(l.mi) + " mi\n" + fmtT(l.min) : "-"]);
     }
     doc.setFontSize(8.5);
     rows.forEach((r, ri) => {
@@ -1902,7 +2007,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     }
     if (returnsToBase() && all.length){
       const l = p.backLeg;
-      rows.push([d, set.driver || "", set.van || "", "Base", "Back to base", "", "", normPc(set.depot), "", "", "", state.returnedAt ? "Back at base" : "Not back yet",
+      rows.push([d, set.driver || "", set.van || "", "End", endName(), "", "", normPc(endPc()), "", "", "", state.returnedAt ? endDone() : "Not there yet",
         state.returnedAt ? clock(state.returnedAt) : "", "", l ? (Math.round(l.mi * 10) / 10).toFixed(1) : "", l ? Math.round(l.min) : "", l ? src : ""]);
     }
     const text = "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
@@ -1920,9 +2025,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const lines = [dayMailSubject(), ""];
     if (set.driver || set.van) lines.push("Driver: " + (set.driver || "-") + "   Van: " + (set.van || "-"));
     lines.push("Drops: " + dn + " of " + all.length + " delivered" + (fn ? ", " + fn + " can't deliver" : "") + (sk ? ", " + sk + " skipped" : "") + (nd - sk > 0 ? ", " + (nd - sk) + " not delivered" : ""));
-    lines.push((google ? "Road miles: " : "Miles (est.): ") + fmtMi(p.total.mi) + "   Driving: " + fmtT(p.total.min) + (returnsToBase() ? " (incl. return to base)" : ""));
+    lines.push((google ? "Road miles: " : "Miles (est.): ") + fmtMi(p.total.mi) + "   Driving: " + fmtT(p.total.min) + (returnsToBase() ? (S().to ? " (incl. finish point)" : " (incl. return to base)") : ""));
     if (Number.isFinite(a) && Number.isFinite(b) && b >= a) lines.push("Van odometer: " + Math.round(b - a) + " mi (" + a + " to " + b + ")");
-    if (state.startedAt) lines.push("Started " + clock(state.startedAt) + (state.finishedAt ? (state.returnedAt ? "   Back at base " : "   Finished ") + clock(state.finishedAt) + "   On the road " + fmtT((state.finishedAt - state.startedAt) / 60000) : "   Not finished yet"));
+    if (state.startedAt) lines.push("Started " + clock(state.startedAt) + (state.finishedAt ? (state.returnedAt ? "   " + endDone() + " " : "   Finished ") + clock(state.finishedAt) + "   On the road " + fmtT((state.finishedAt - state.startedAt) / 60000) : "   Not finished yet"));
     const issues = all.filter(s => s.failed || !s.done);
     if (issues.length){ lines.push("", "Not delivered:"); issues.forEach(s => lines.push("  " + s.drop + ". " + (s.name || "Unnamed drop") + " – " + (s.failed ? "can't deliver" + (s.failReason ? " (" + s.failReason + ")" : "") : s.skipped ? "skipped" + (s.skipReason ? " (" + s.skipReason + ")" : "") : "not delivered"))); }
     lines.push("", "PDF report and CSV spreadsheet attached.");
@@ -1994,15 +2099,16 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       case "copy-to": if (S().email) copyText(S().email, "Address"); else $("mTo").focus(); return;
       case "copy-subj": copyText(mailSubject(), "Subject"); return;
       case "copy-body": copyText(mailBody(), "Message"); return;
-      case "del": pendingConfirm = id; break;
+      case "more": moreFor = id; break;
+      case "del": pendingConfirm = id; moreFor = null; break;
       case "reorder": reorderMode = !reorderMode; break;
       case "order-reset": state.stops.forEach(x => { delete x.pos; delete x.moved; }); reorderMode = false; persist(); status("Back in drop number order."); setTimeout(() => status(""), 3000); break;
       case "do-next": if (s){ const o = routeOrder().filter(x => x !== s), at = o.findIndex(x => !x.done); o.splice(at < 0 ? o.length : at, 0, s); unskip(s); s.moved = true; setOrder(o); persist(); status("Drop " + s.drop + " is now your next drop."); setTimeout(() => status(""), 3000); window.scrollTo({ top: 0, behavior: "smooth" }); } break;
       case "mv-up": case "mv-down": if (s){ const o = routeOrder(), i = o.indexOf(s), d = t.dataset.act === "mv-up" ? -1 : 1; let j = i + d; while (o[j] && o[j].done) j += d; if (o[j]){ o[i] = o[j]; o[j] = s; unskip(s); s.moved = true; setOrder(o); persist(); } } break;
       case "del-no": pendingConfirm = null; break;
       case "del-yes": state.stops = state.stops.filter(x => x.id !== id); pendingConfirm = null; persist(); break;
-      case "newday": archive(); state = { date: todayKey(), stops: [], settings: { ...S(), odoA:"", odoB:"" } }; persist(); break;
-      case "keepday": state.date = todayKey(); persist(); break;
+      case "newday": archive(); state = { date: todayKey(), stops: [], settings: { ...S(), odoA:"", odoB:"", from: S().to || "", to: "" } }; persist(); break;
+      case "keepday": { const n = rollDay(); status(carriedMsg(n).trim()); setTimeout(() => status(""), 5000); break; }
       case "clear-yes": { const keep = state.date === todayKey() ? { shift: state.shift, check: state.check } : {}; state = { date: todayKey(), stops: [], settings: { ...S(), odoA:"", odoB:"" }, ...keep }; if (!keep.shift) delete state.shift; if (!keep.check) delete state.check; persist(); restoreClear(); break; }
       case "clear-no": restoreClear(); break;
     }
@@ -2040,6 +2146,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     $("fPc").value = stop?.postcode || ""; $("fPhone").value = stop?.phone || ""; $("fNote").value = stop?.note || "";
     const th = $("thumb");
     if (file){ th.src = URL.createObjectURL(file); th.hidden = false; } else th.hidden = true;
+    $("thumbNote").hidden = !file; $("againBtn").hidden = !file || !!editingId;
     $("reading").hidden = !reading; $("formErr").hidden = true;
     $("saveBtn").textContent = editingId ? "Save changes" : "Add drop";
     $("saveNextBtn").hidden = !!editingId || !canScan();
@@ -2127,12 +2234,73 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     persist(); render(); return true;
   }
   $("form").addEventListener("submit", e => { e.preventDefault(); if (saveForm()){ closeSheet(); nextInQueue(); } });
-  $("saveNextBtn").onclick = () => { if (saveForm()){ closeSheet(); if (queue.length) nextInQueue(); else $("camIn").click(); } };
+  $("saveNextBtn").onclick = () => { if (saveForm()){ closeSheet(); if (queue.length) nextInQueue(); else openCam(); } };
+  $("againBtn").onclick = () => { scanCtl?.abort(); closeSheet(); openCam(); };
   $("cancelBtn").onclick = () => { scanCtl?.abort(); closeSheet(); nextInQueue(); };
 
   // ---------- scanning ----------
   const canScan = () => canImages || canOCR();
-  $("scanBtn").onclick = () => canScan() ? $("camIn").click() : openSheet({});
+  $("scanBtn").onclick = () => canScan() ? openCam() : openSheet({});
+  // ---- scan box: live camera with a frame. Only what is inside the frame is kept and read. ----
+  let camStream = null, camTurn = 0;
+  const camSay = (t, own) => { $("camErr").innerHTML = '<div>'+esc(t)+'</div>' + (own ? '<button type="button" class="btn primary" id="camOwn">Use the phone\'s camera</button>' : ''); $("camErr").hidden = false; $("camFrame").hidden = $("camTip").hidden = true;
+    if (own) $("camOwn").onclick = () => { closeCam(); $("camIn").click(); }; };
+  function closeCam(){ camTurn++; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("cam").hidden = true; }
+  async function openCam(){
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ $("camIn").click(); return; }
+    closeCam(); const turnNo = camTurn;
+    $("camErr").hidden = true; $("camFrame").hidden = $("camTip").hidden = false; $("camShoot").disabled = true; $("camTorch").style.visibility = "hidden"; $("camTorch").setAttribute("aria-pressed", "false");
+    $("cam").hidden = false;
+    if (canOCR()) getOcr().catch(() => {});   // get the reader ready while the note is lined up
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      if (turnNo !== camTurn){ st.getTracks().forEach(t => t.stop()); return; }
+      camStream = st; const v = $("camVid"); v.srcObject = st; await v.play().catch(() => {});
+      const tr = st.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      if (cap.focusMode && cap.focusMode.includes("continuous")) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+      if (cap.torch) $("camTorch").style.visibility = "visible";
+      tr.onended = () => { if (camStream === st) closeCam(); };
+      $("camShoot").disabled = false;
+    } catch (e){
+      if (turnNo !== camTurn) return;
+      camSay(e && e.name === "NotAllowedError" ? "The app isn't allowed to use the camera. Allow it in Chrome's site settings to get the scan box back." : "The scan box couldn't start the camera.", true);
+    }
+  }
+  // the frame on screen, in the camera picture's own pixels (the picture is scaled up to fill the screen)
+  function framePart(){
+    const v = $("camVid"), b = v.getBoundingClientRect(), f = $("camFrame").getBoundingClientRect(), k = Math.max(b.width / v.videoWidth, b.height / v.videoHeight);
+    const ox = (b.width - v.videoWidth * k) / 2, oy = (b.height - v.videoHeight * k) / 2;
+    const x = Math.max(0, (f.left - b.left - ox) / k), y = Math.max(0, (f.top - b.top - oy) / k);
+    return { x, y, w: Math.min(v.videoWidth - x, f.width / k), h: Math.min(v.videoHeight - y, f.height / k) };
+  }
+  function sharpness(c){
+    const s = document.createElement("canvas"); s.width = 480; s.height = Math.round(480 * c.height / c.width);
+    const x = s.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, s.width, s.height);
+    const p = x.getImageData(0, 0, s.width, s.height).data; let n = 0;
+    for (let i = 4; i < p.length; i += 4) n += (p[i + 1] - p[i - 3]) ** 2;
+    return n;
+  }
+  $("camShoot").onclick = async () => {
+    const v = $("camVid"); if (!camStream || !v.videoWidth) return;
+    $("camShoot").disabled = true; const turnNo = camTurn;
+    // a few frames in a row, keeping the sharpest, so a small wobble doesn't blur the note
+    let best = null, bs = -1; const r = framePart();
+    for (let i = 0; i < 5; i++){
+      const c = document.createElement("canvas"); c.width = Math.round(r.w); c.height = Math.round(r.h);
+      c.getContext("2d").drawImage(v, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+      const s = sharpness(c); if (s > bs){ bs = s; best = c; }
+      if (i < 4) await new Promise(res => setTimeout(res, 80));
+      if (turnNo !== camTurn) return;
+    }
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch {}
+    const blob = await new Promise(res => best.toBlob(res, "image/jpeg", 0.95));
+    if (turnNo !== camTurn) return;
+    closeCam(); if (!blob) return;
+    const f = new File([blob], "scan.jpg", { type: "image/jpeg" }); f.framed = true; enqueue([f]);
+  };
+  $("camClose").onclick = closeCam;
+  $("camTorch").onclick = () => { const t = camStream && camStream.getVideoTracks()[0]; if (!t) return; const on = $("camTorch").getAttribute("aria-pressed") !== "true"; t.applyConstraints({ advanced: [{ torch: on }] }).then(() => $("camTorch").setAttribute("aria-pressed", on)).catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") closeCam(); });
   $("galleryBtn").onclick = () => $("galIn").click();
   $("typeBtn").onclick = () => openSheet({});
   $("camIn").onchange = e => { enqueue(e.target.files); e.target.value = ""; };
@@ -2558,7 +2726,7 @@ ${t.slice(0, 6000)}`;
       const ocrOnce = c => Promise.race([w.recognize(c, {}, { text: true, blocks: true, hocr: false, tsv: false }).then(r => { const d = r.data; try { d.colText = columnText(d); } catch (e){ console.error(e); } return d; }), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 60000))]);
       const score = d => (d.confidence || 0) + (parseNote(d.colText || d.text || "").postcode ? 50 : 0);
       let data, used = canvas;
-      if (canvas.width > canvas.height * 1.1){
+      if (canvas.width > canvas.height * 1.1 && !file.framed){
         // Delivery notes are portrait: a landscape photo means the camera saved it sideways, so turn it upright first.
         rt.textContent = "Photo came out sideways, straightening it…";
         const ca = turn(canvas, 1), a = await ocrOnce(ca), sa = score(a);
