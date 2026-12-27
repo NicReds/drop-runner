@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=34">
+<link rel="manifest" href="manifest.webmanifest?v=36">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -293,6 +293,30 @@ details.more summary{cursor:pointer;color:var(--neon);font-size:14px}
 .shutter{width:78px;height:78px;border-radius:50%;background:var(--neon);border:5px solid #fff;outline:3px solid rgba(0,0,0,.5)}
 .shutter:disabled{opacity:.45}
 
+.cam[data-shape] .camframe{left:50%;right:auto;max-height:none;transform:translate(-50%,-54%)}
+.cam[data-shape="till"] .camframe{height:62%;width:74%;aspect-ratio:auto}
+.cam[data-shape="a4"] .camframe{width:min(92vw,62vh * .707);aspect-ratio:1/1.414}
+.camshape{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 122px);display:flex;gap:8px}
+.camshape[hidden]{display:none}
+.camshape button{background:rgba(23,15,15,.88);border:1px solid var(--line);color:#fff;border-radius:20px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.camshape button[aria-pressed="true"]{border-color:var(--neon);color:var(--neon)}
+
+/* ---- expenses ---- */
+.xleft{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px}
+.xleft b{font-family:var(--mono);font-size:32px;font-weight:600}
+.xadd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xadd .btn.primary{grid-column:1/-1;min-height:54px}
+.xrec{cursor:pointer}
+.xrec img,.xnopic{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line);flex:none}
+.xnopic{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:var(--muted)}
+.xamt{font-size:17px;white-space:nowrap}
+.xpages{display:flex;gap:10px;overflow-x:auto;flex:none}
+.xpages[hidden]{display:none}
+.xpages figure{margin:0;flex:none;display:flex;flex-direction:column;gap:6px;max-width:100%}
+.xpages img{height:270px;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
+.xpages figcaption{display:flex;gap:14px}
+.field input[type=date]{min-height:49px}
+
 /* ---- Bradford claret and amber ---- */
 :root{--claret:#8c1d3f;--claret-hi:#b3284f}
 .next{background:linear-gradient(160deg,#3a1220 0%,var(--surface) 70%)}
@@ -317,7 +341,7 @@ details.more summary{cursor:pointer;color:var(--neon);font-size:14px}
 body.unlocked .lock{display:none}
 
 /* ---- pages and tab bar ---- */
-body:not(.pg-run) [data-page="run"],body:not(.pg-shift) [data-page="shift"],body:not(.pg-week) [data-page="week"],body:not(.pg-set) [data-page="set"]{display:none!important}
+body:not(.pg-run) [data-page="run"],body:not(.pg-shift) [data-page="shift"],body:not(.pg-week) [data-page="week"],body:not(.pg-set) [data-page="set"],body:not(.pg-exp) [data-page="exp"]{display:none!important}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;background:rgba(23,15,15,.98);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{flex:1;background:none;border:0;color:var(--muted);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;letter-spacing:.02em;min-height:56px}
 .tabs button[aria-current="page"]{color:var(--neon);text-shadow:0 0 8px rgba(255,182,39,.5)}
@@ -344,7 +368,7 @@ body.pg-week .wrap,body.pg-shift .wrap{padding-bottom:18px}
 .top h1{font-size:28px}
 #hdrBal{margin-left:auto}
 .top .progress{flex-basis:100%}
-body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
+body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 .tsum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:0;color:var(--fg);font-size:15px;text-align:left}
 .tsum b{font-family:var(--mono);color:var(--neon);font-weight:600}
 .tsum .chev{color:var(--muted);transition:transform .2s;font-size:18px}
@@ -371,7 +395,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v35</span>
+    <span class="ver" id="appVer" title="App version">v36</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -421,6 +445,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   </section>
 
   <div id="clearZone" data-page="run"><button class="btn small danger" id="clearBtn" type="button" hidden>Clear the run</button></div>
+  <div id="expBox" data-page="exp" style="display:flex;flex-direction:column;gap:14px"></div>
   <section class="totals" data-page="set" aria-label="Settings">
     <span class="label">Run settings</span>
     <div id="setBox" style="display:flex;flex-direction:column;gap:10px">
@@ -458,7 +483,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   </section>
   <section class="totals" data-page="set" aria-label="Backup">
     <span class="label">Backup</span>
-    <div class="hint">Your runs, hours and settings are only on this phone. Save a copy now and then and send it to yourself, so a lost phone doesn't lose them.</div>
+    <div class="hint">Your runs, hours, receipts and settings are only on this phone. Save a copy now and then and send it to yourself, so a lost phone doesn't lose them.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn grow" id="bkSave">Save backup</button><button type="button" class="btn grow" id="bkLoad">Restore</button></div>
     <div id="bkAsk" class="merge" hidden></div>
     <div class="hint" id="bkHint"></div>
@@ -485,7 +510,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   </section>
 </div>
 
-<nav class="tabs" id="tabs" aria-label="Pages"><button type="button" data-tab="shift"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Shift</button><button type="button" data-tab="run"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Run</button><button type="button" data-tab="week"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</button><button type="button" data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
+<nav class="tabs" id="tabs" aria-label="Pages"><button type="button" data-tab="shift"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Shift</button><button type="button" data-tab="run"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Run</button><button type="button" data-tab="exp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Expenses</button><button type="button" data-tab="week"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</button><button type="button" data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
 <div class="dock">
   <div class="in">
     <button class="scan" id="scanBtn" type="button">
@@ -500,10 +525,34 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   <input type="file" id="galIn" accept="image/*" multiple hidden>
 </div>
 
+<div class="sheet" id="expSheet" hidden>
+  <div class="panel" role="dialog" aria-labelledby="xTitle">
+    <h2 id="xTitle">Check the receipt</h2>
+    <div id="xMailBox" class="field"><label class="label" for="xMail">Paste the email here, or skip this and type the details below</label><textarea id="xMail" placeholder="Copy the email's text, then hold here and tap Paste"></textarea><button type="button" class="btn small" style="align-self:flex-start" data-x="mail-read">Read it</button></div>
+    <div id="xPages" class="xpages" hidden></div>
+    <div id="xBusy" class="reading" hidden><span class="spin"></span><span id="xBusyT"></span></div>
+    <div id="xReadHint" class="hint" style="color:var(--neon)" hidden></div>
+    <div class="pair" style="grid-template-columns:1fr 1fr"><div class="field"><label class="label" for="xTotal">Total paid (£)</label><input id="xTotal" inputmode="decimal" class="num" style="font-size:22px" autocomplete="off"></div>
+      <div class="field"><label class="label" for="xDate">Date</label><input id="xDate" type="date"></div></div>
+    <div id="xDupW" class="hint" style="color:var(--warn)" hidden></div>
+    <div class="field"><span class="label">What was it for?</span><div id="xTypes" class="reasons"></div></div>
+    <div class="pair" style="grid-template-columns:1fr 110px"><div class="field"><label class="label" for="xShop">Where</label><input id="xShop" autocomplete="off"></div>
+      <div class="field"><label class="label" for="xVat">VAT (£)</label><input id="xVat" inputmode="decimal" class="num" autocomplete="off" placeholder="If shown"></div></div>
+    <div class="field"><label class="label" for="xNote">Note</label><input id="xNote" autocomplete="off" placeholder="Optional"></div>
+    <div id="xErr" class="err" hidden></div>
+    <div style="display:flex;gap:10px"><button type="button" class="btn primary grow" id="xSaveBtn" data-x="save">Save receipt</button><button type="button" class="btn" data-x="cancel">Cancel</button></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="linkbtn" data-x="page-scan">+ Scan another page</button><button type="button" class="linkbtn" data-x="page-file">+ Add a file</button><button type="button" class="linkbtn" id="xDelBtn" style="color:var(--danger)" data-x="del" hidden>Delete</button></div>
+    <div id="xDelAsk" class="confirm" hidden>Delete this receipt and its picture?<button type="button" class="btn small danger" data-x="del-yes">Delete</button><button type="button" class="btn small" data-x="del-no">Keep</button></div>
+  </div>
+</div>
+<input type="file" id="expIn" accept="image/*,application/pdf,.pdf" multiple hidden>
+<input type="file" id="expCam" accept="image/*" capture="environment" hidden>
+
 <div class="cam" id="cam" role="dialog" aria-label="Scan the delivery address" hidden>
   <video id="camVid" playsinline muted autoplay></video>
   <div class="camframe" id="camFrame"><i></i><i></i><i></i><i></i></div>
   <div class="camtip" id="camTip">Fit the whole address inside the box</div>
+  <div class="camshape" id="camShapes" hidden><button type="button" data-x="shape" data-s="till">Till receipt</button><button type="button" data-x="shape" data-s="a4">A4 page</button></div>
   <div class="camerr" id="camErr" hidden></div>
   <div class="cambar">
     <button type="button" class="btn" id="camClose">Close</button>
@@ -670,7 +719,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
     const typed = $("lockCode").value.replace(/\D/g, ""), h = await sha("sondad-drop-runner:" + typed);
-    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); localStorage.setItem(CODE_KEY, typed); } catch {} if (resetOnce()){ location.reload(); return; } document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
+    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); localStorage.setItem(CODE_KEY, typed); } catch {} if (resetOnce()){ location.reload(); return; } document.body.classList.add("unlocked"); $("lockErr").hidden = true; takeShared(); }
     else { $("lockErr").hidden = false; $("lockCode").select(); }
   });
   const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -972,10 +1021,10 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   // ---- pages: Run, Shift, Week, Settings ----
   let tab = "run";
   document.body.classList.add("pg-run");
-  const TITLES = { run: "Today's run", shift: "My shift", week: "Week report", set: "Settings" };
+  const TITLES = { run: "Today's run", shift: "My shift", week: "Week report", set: "Settings", exp: "Expenses" };
   function setTab(t){
     tab = t;
-    document.body.classList.remove("pg-run", "pg-shift", "pg-week", "pg-set");
+    document.body.classList.remove("pg-run", "pg-shift", "pg-week", "pg-set", "pg-exp");
     document.body.classList.add("pg-" + t);
     document.querySelectorAll("#tabs [data-tab]").forEach(b => b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     $("pageTitle").textContent = TITLES[t];
@@ -983,6 +1032,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     if (t === "week") openWeek();
     if (t === "shift"){ openHours(); renderShift(); }
     if (t === "set"){ fillSettings(); showCode(); bkHint(); $("sVanCheck").checked = vanOn(); }
+    if (t === "exp") renderExp();
     if (t === "run") render();
     window.scrollTo(0, 0);
   }
@@ -999,9 +1049,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   function bkHint(t){ let at = 0; try { at = +localStorage.getItem(LS + ".backupAt") || 0; } catch {}
     $("bkHint").textContent = t || (at ? "Last backup saved " + new Date(at).toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"long" }) + "." : "No backup saved yet."); }
   $("bkSave").onclick = async () => {
-    archive();
+    persist();
     const data = {}; BK_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) data[k] = v; });
-    const name = "Drop Runner backup " + todayKey() + ".txt", blob = new Blob([JSON.stringify({ app: "drop-runner", made: Date.now(), data })], { type: "text/plain" });
+    const name = "Drop Runner backup " + todayKey() + ".txt", blob = new Blob([JSON.stringify({ app: "drop-runner", made: Date.now(), data, exp: { trips: await xAll("trips").catch(() => []), receipts: await xAll("receipts").catch(() => []) } })], { type: "text/plain" });
     const file = new File([blob], name, { type: "text/plain" });
     let shared = false;
     try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); shared = true; } } catch (e){ if (e && e.name === "AbortError") return; }
@@ -1010,7 +1060,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     bkHint();
   };
   $("bkLoad").onclick = () => $("bkIn").click();
-  let bkData = null;
+  let bkData = null, bkExp = null;
   $("bkIn").onchange = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     bkData = null; $("bkAsk").hidden = true;
@@ -1019,14 +1069,20 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       const d = {}; BK_KEYS.forEach(k => { if (typeof j.data[k] === "string"){ if (/\.(maps|vancheck)$/.test(k)) d[k] = j.data[k]; else d[k] = JSON.stringify(JSON.parse(j.data[k])); } });
       const st = JSON.parse(d[LS] || "null"); if (!st || !Array.isArray(st.stops)) throw 0;
       const n = Object.keys(JSON.parse(d[LS + ".days"] || "{}")).length;
-      bkData = d;
-      $("bkAsk").innerHTML = '<div>Backup from <b>'+esc(new Date(+j.made || 0).toLocaleString("en-GB", { dateStyle:"medium", timeStyle:"short" }))+'</b> with '+n+' day'+(n === 1 ? '' : 's')+' of history. Restoring it <b>replaces</b> the runs, hours and settings on this phone.</div><div class="acts"><button type="button" class="btn small primary" id="bkYes">Restore it</button><button type="button" class="btn small" id="bkNo">Cancel</button></div>';
+      const ex = j.exp && Array.isArray(j.exp.trips) && Array.isArray(j.exp.receipts) ? j.exp : null, idOk = v => /^[a-z0-9]+$/i.test(String(v));
+      if (ex && !(ex.trips.every(t => idOk(t.id) && (t.money || []).every(m => idOk(m.id) && Number.isFinite(m.p))) && ex.receipts.every(r => idOk(r.id) && Number.isFinite(r.total) && /^\d{4}-\d\d-\d\d$/.test(r.date) && Array.isArray(r.pages) && r.pages.every(g => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]*$/.test(g.src))))) throw 0;
+      bkData = d; bkExp = ex;
+      $("bkAsk").innerHTML = '<div>Backup from <b>'+esc(new Date(+j.made || 0).toLocaleString("en-GB", { dateStyle:"medium", timeStyle:"short" }))+'</b> with '+n+' day'+(n === 1 ? '' : 's')+' of history'+(ex ? ' and '+ex.receipts.length+' receipt'+(ex.receipts.length === 1 ? '' : 's') : '')+'. Restoring it <b>replaces</b> the runs, hours'+(ex ? ', expenses' : '')+' and settings on this phone.</div><div class="acts"><button type="button" class="btn small primary" id="bkYes">Restore it</button><button type="button" class="btn small" id="bkNo">Cancel</button></div>';
       $("bkAsk").hidden = false;
       $("bkNo").onclick = () => { bkData = null; $("bkAsk").hidden = true; };
-      $("bkYes").onclick = () => {
+      $("bkYes").onclick = async () => {
         const was = {}; BK_KEYS.forEach(k => was[k] = localStorage.getItem(k));
-        try { clearTimeout(setTimer); BK_KEYS.forEach(k => { if (k in bkData) localStorage.setItem(k, bkData[k]); else localStorage.removeItem(k); }); location.reload(); }
-        catch { BK_KEYS.forEach(k => { try { if (was[k] != null) localStorage.setItem(k, was[k]); } catch {} }); bkHint("There wasn't room on the phone to restore that. Nothing was changed."); }
+        const back = () => { BK_KEYS.forEach(k => { try { if (was[k] != null) localStorage.setItem(k, was[k]); else localStorage.removeItem(k); } catch {} }); bkHint("There wasn't room on the phone to restore that. Nothing was changed."); };
+        try {
+          clearTimeout(setTimer); BK_KEYS.forEach(k => { if (k in bkData) localStorage.setItem(k, bkData[k]); else localStorage.removeItem(k); });
+          if (bkExp){ const db = await xOpen(); await new Promise((res, rej) => { const t = db.transaction(["trips", "receipts"], "readwrite"); ["trips", "receipts"].forEach(s => { const o = t.objectStore(s); o.clear(); bkExp[s].forEach(v => o.put(v)); }); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); }
+          location.reload();
+        } catch { back(); }
       };
     } catch { bkHint("That file isn't a Drop Runner backup. Nothing was changed."); }
   };
@@ -2244,11 +2300,15 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   // ---- scan box: live camera with a frame. Only what is inside the frame is kept and read. ----
   let camStream = null, camTurn = 0;
   const camSay = (t, own) => { $("camErr").innerHTML = '<div>'+esc(t)+'</div>' + (own ? '<button type="button" class="btn primary" id="camOwn">Use the phone\'s camera</button>' : ''); $("camErr").hidden = false; $("camFrame").hidden = $("camTip").hidden = true;
-    if (own) $("camOwn").onclick = () => { closeCam(); $("camIn").click(); }; };
+    if (own) $("camOwn").onclick = () => { const rc = camMode === "receipt"; closeCam(); $(rc ? "expCam" : "camIn").click(); }; };
   function closeCam(){ camTurn++; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("cam").hidden = true; }
-  async function openCam(){
-    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ $("camIn").click(); return; }
+  let camMode = "note";
+  function camShape(s){ if (s) $("cam").dataset.shape = s; else delete $("cam").dataset.shape; $("camShapes").hidden = !s; document.querySelectorAll("#camShapes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s)); }
+  async function openCam(mode){
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ $(mode === "receipt" ? "expCam" : "camIn").click(); return; }
     closeCam(); const turnNo = camTurn;
+    camMode = mode === "receipt" ? "receipt" : "note"; camShape(camMode === "receipt" ? "till" : "");
+    $("camTip").textContent = camMode === "receipt" ? "Fit the receipt inside the box with a small gap round it" : "Fit the whole address inside the box";
     $("camErr").hidden = true; $("camFrame").hidden = $("camTip").hidden = false; $("camShoot").disabled = true; $("camTorch").style.visibility = "hidden"; $("camTorch").setAttribute("aria-pressed", "false");
     $("cam").hidden = false;
     if (canOCR()) getOcr().catch(() => {});   // get the reader ready while the note is lined up
@@ -2296,7 +2356,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const blob = await new Promise(res => best.toBlob(res, "image/jpeg", 0.95));
     if (turnNo !== camTurn) return;
     closeCam(); if (!blob) return;
-    const f = new File([blob], "scan.jpg", { type: "image/jpeg" }); f.framed = true; enqueue([f]);
+    const f = new File([blob], "scan.jpg", { type: "image/jpeg" }); if (camMode === "receipt"){ xAddFiles([f], true); return; } f.framed = true; enqueue([f]);
   };
   $("camClose").onclick = closeCam;
   $("camTorch").onclick = () => { const t = camStream && camStream.getVideoTracks()[0]; if (!t) return; const on = $("camTorch").getAttribute("aria-pressed") !== "true"; t.applyConstraints({ advanced: [{ torch: on }] }).then(() => $("camTorch").setAttribute("aria-pressed", on)).catch(() => {}); };
@@ -2868,9 +2928,286 @@ ${t.slice(0, 6000)}`;
     $("typeBtn").hidden = !on;
   }
 
+  // =====================================================================
+  // Expenses: money sent up front, receipts (scan, photo, PDF or email), what's left, and a report
+  // Kept in the phone's database (IndexedDB) because the pictures are too big for the ordinary store.
+  // =====================================================================
+  const XT = ["Fuel", "Food", "Hotel", "Parking / tolls", "Other"];
+  const gbp = p => (p < 0 ? "−" : "") + "£" + (Math.abs(p) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const toPence = v => { const t = String(v == null ? "" : v).replace(/[£,\s]/g, ""); return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(parseFloat(t) * 100) : null; };
+  const xid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  let xdb = null, trips = [], recs = [], tripAt = 0;
+  function xOpen(){
+    if (xdb) return xdb;
+    xdb = new Promise((res, rej) => { const q = indexedDB.open("dropRunner", 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore("trips", { keyPath: "id" }); q.result.createObjectStore("receipts", { keyPath: "id" }); };
+      q.onsuccess = () => res(q.result); q.onerror = () => { xdb = null; rej(q.error); }; });
+    return xdb;
+  }
+  async function xDo(store, mode, fn){ const d = await xOpen(); return new Promise((res, rej) => { const t = d.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => rej(t.error); }); }
+  const xPut = (s, v) => xDo(s, "readwrite", o => o.put(v)), xDel = (s, id) => xDo(s, "readwrite", o => o.delete(id)), xAll = s => xDo(s, "readonly", o => o.getAll());
+  const trip = () => trips[tripAt];
+  const recsOf = t => recs.filter(r => r.trip === t.id).sort((a, b) => a.date.localeCompare(b.date) || a.added - b.added);
+  const sentOf = t => (t.money || []).reduce((n, m) => n + m.p, 0), spentOf = t => recsOf(t).reduce((n, r) => n + r.total, 0);
+  async function loadExp(){
+    trips = (await xAll("trips")).sort((a, b) => a.made - b.made); recs = await xAll("receipts");
+    if (!trips.length || trips[trips.length - 1].closed){ const t = { id: xid("t"), made: Date.now(), money: [] }; await xPut("trips", t); trips.push(t); }
+    tripAt = trips.length - 1;
+  }
+  const xReady = loadExp().catch(e => { console.error(e); trips = []; });
+  const say = (t, ms = 4000) => { status(t); setTimeout(() => status(""), ms); };
+  function tripDates(t){ const d = recsOf(t).map(r => r.date).concat((t.money || []).map(m => m.date)).sort(); return d.length ? (d[0] === d[d.length - 1] ? fmtDay(d[0]) : fmtDay(d[0]) + " – " + fmtDay(d[d.length - 1])) : "Nothing added yet"; }
+  let moneyOpen = false, closeAsk = false;
+  async function renderExp(){
+    await xReady; const box = $("expBox"), t = trip();
+    if (!t){ box.innerHTML = '<section class="totals"><div class="err">The phone wouldn\'t open its storage, so expenses can\'t be saved. Close the app and open it again.</div></section>'; return; }
+    const list = recsOf(t), sent = sentOf(t), spent = spentOf(t), left = sent - spent, last = tripAt === trips.length - 1;
+    const by = XT.map(k => [k, list.filter(r => r.type === k).reduce((n, r) => n + r.total, 0)]).filter(x => x[1]);
+    box.innerHTML = '<section class="totals">'
+      + (trips.length > 1 ? '<div class="wknav"><button type="button" class="btn small" data-x="prev" aria-label="Earlier expenses"'+(tripAt ? '' : ' disabled')+'>‹</button><b>'+esc(last ? "Current" : "Finished")+'</b><button type="button" class="btn small" data-x="next" aria-label="Later expenses"'+(last ? ' disabled' : '')+'>›</button></div>' : '')
+      + '<div class="hint">'+esc(tripDates(t))+'</div>'
+      + '<div class="xleft"><span>'+(left < 0 ? 'You\'re owed' : 'Left to spend')+'</span><b class="'+(left < 0 ? 'neg' : 'pos')+'">'+gbp(Math.abs(left))+'</b></div>'
+      + '<div class="srow"><span>Sent to you <b class="num">'+gbp(sent)+'</b></span><span>Spent <b class="num">'+gbp(spent)+'</b></span></div>'
+      + (by.length ? '<div class="hint">'+by.map(([k, v]) => esc(k)+' '+gbp(v)).join(' · ')+'</div>' : '')
+      + (t.money || []).map(m => '<div class="xrow"><span>'+esc(fmtDay(m.date))+' · '+esc(m.note || "Money sent")+'</span><span><b class="num pos">+'+gbp(m.p)+'</b> '+(t.closed ? '' : '<button type="button" class="linkbtn" data-x="money-del" data-id="'+m.id+'">Remove</button>')+'</span></div>').join("")
+      + (t.closed ? '' : moneyOpen ? '<div class="skipbox"><div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label class="label" for="xmAmt">Amount sent (£)</label><input id="xmAmt" inputmode="decimal" class="num" placeholder="0.00"></div><div class="field"><label class="label" for="xmDate">Date</label><input id="xmDate" type="date" value="'+todayKey()+'"></div></div><div id="xmErr" class="err" hidden></div><div class="acts" style="display:flex;gap:8px"><button type="button" class="btn small primary" data-x="money-save">Save</button><button type="button" class="btn small" data-x="money-no">Cancel</button></div></div>'
+        : '<button type="button" class="linkbtn" style="align-self:flex-start" data-x="money">+ Add money sent to you</button>')
+      + '</section>'
+      + (t.closed ? '' : '<div class="xadd"><button type="button" class="btn primary" data-x="scan">Scan receipt</button><button type="button" class="btn" data-x="file">Photo or PDF</button><button type="button" class="btn" data-x="mail">Email / type</button></div>')
+      + (list.length ? '<ol class="list">'+list.map(r => '<li class="stop xrec" data-x="open" data-id="'+r.id+'"><div class="row" style="align-items:center">'+(r.pages.length ? '<img src="'+r.pages[0].src+'" alt="">' : '<span class="xnopic">No picture</span>')+'<div class="info"><div class="name">'+esc(r.shop || r.type)+'</div><div class="addr">'+esc(fmtDay(r.date))+' · '+esc(r.type)+(r.pages.length > 1 ? ' · '+r.pages.length+' pages' : '')+'</div>'+(r.note ? '<div class="addr">'+esc(r.note)+'</div>' : '')+'</div><b class="num xamt">'+gbp(r.total)+'</b></div></li>').join("")+'</ol>'
+        : '<div class="empty"><b>No receipts yet</b><div class="hint">Scan each one as you get it. For a hotel PDF or email, use the other two buttons, or open it on the phone and tap Share, then Drop Runner.</div></div>')
+      + (list.length || sent ? '<section class="totals"><button type="button" class="btn primary" data-x="send">Send expenses report</button><div style="display:flex;gap:8px"><button type="button" class="btn small grow" data-x="pdf">PDF</button><button type="button" class="btn small grow" data-x="csv">Spreadsheet</button></div>'
+        + (t.closed ? '<button type="button" class="linkbtn" data-x="reopen">'+(last || trips[tripAt + 1] ? 'Reopen these expenses' : '')+'</button>' : closeAsk ? '<div class="confirm" style="width:100%">Finish these expenses and start fresh?'+(left > 0 ? ' The '+gbp(left)+' left will carry into the new one.' : left < 0 ? ' You\'re still owed '+gbp(-left)+', so send the report first.' : '')+'<button type="button" class="btn small primary" data-x="close-yes">Finish</button><button type="button" class="btn small" data-x="close-no">Not yet</button></div>' : '<button type="button" class="linkbtn" data-x="close">Finish and start a new one</button>')+'</section>' : '');
+  }
+
+  // ---- reading a receipt ----
+  const XBRANDS = [["Premier Inn","Hotel"],["Travelodge","Hotel"],["Holiday Inn","Hotel"],["Ibis","Hotel"],["Days Inn","Hotel"],["Best Western","Hotel"],["Booking.com","Hotel"],["Shell","Fuel"],["Esso","Fuel"],["Texaco","Fuel"],["BP","Fuel"],["Applegreen","Fuel"],["Jet","Fuel"],["Gulf","Fuel"],["McDonald's","Food"],["Burger King","Food"],["KFC","Food"],["Greggs","Food"],["Costa","Food"],["Starbucks","Food"],["Subway","Food"],["Nando's","Food"],["Pret","Food"],["Wetherspoon","Food"],["Tesco",""],["Sainsbury's",""],["Asda",""],["Morrisons",""],["Aldi","Food"],["Lidl","Food"],["Co-op","Food"],["Welcome Break",""],["Roadchef",""],["Moto",""],["NCP","Parking / tolls"],["RingGo","Parking / tolls"],["JustPark","Parking / tolls"],["PayByPhone","Parking / tolls"],["Dart Charge","Parking / tolls"],["M6toll","Parking / tolls"]];
+  function xDate(text){
+    const M = "jan feb mar apr may jun jul aug sep oct nov dec".split(" "), out = [];
+    const add = (y, m, d) => { y = +y; if (y < 100) y += 2000; const t = new Date(y, m - 1, +d); if (t.getMonth() !== m - 1) return; const age = (Date.now() - t) / 864e5; if (age > -1.5 && age < 400) out.push(keyOf(t)); };
+    text.replace(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b|\b(\d{4})-(\d{2})-(\d{2})\b|\b(\d{1,2})(?:st|nd|rd|th)?[\s\-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,\-']*(\d{4}|\d{2})\b/gi,
+      (m, d, mo, y, y2, m2, d2, d3, m3, y3) => { if (d) add(y, +mo, d); else if (y2) add(y2, +m2, d2); else add(y3, M.indexOf(m3.toLowerCase()) + 1, d3); return m; });
+    return out[0] || "";
+  }
+  function readReceipt(text){
+    const lines = String(text || "").split(/\n/).map(l => l.trim()).filter(Boolean), money = l => [...l.matchAll(/(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{1,5})\s?[.]\s?(\d{2})(?![\d%])/g)].map(m => +(m[1].replace(/,/g, "") + m[2])).filter(p => p > 0 && p < 1000000);
+    const rank = l => /sub\s*-?\s*total|change|cash\s?back|tendered|saving|points|discount|per\s?(litre|night)|p\/l|ex(cl)?\.?\s*(uding)?\s*vat|before\s*(tax|vat)|\bnet\b/i.test(l) ? 0
+      : /(grand|invoice|final|order|sale)\s*total|total\s*(to\s*pay|due|paid|gbp|amount|cost|price|charge)|amount\s*(due|paid)|total.*inc/i.test(l) ? 6 : /\b(vat|tax)\b/i.test(l) ? 0 : /^\W*t[o0]ta[l1i]\b/i.test(l) ? 5 : /t[o0]ta[l1]/i.test(l) ? 4 : /\b(paid|amount|to pay|card|visa|mastercard|debit|contactless|sale)\b/i.test(l) ? 3 : 0;
+    let total = 0, w = 0;
+    lines.forEach((l, i) => { const r = rank(l); if (!r) return; let a = money(l), k = r; if (!a.length && lines[i + 1] && r >= 4){ a = money(lines[i + 1]); k = r - 0.5; } if (!a.length) return; const v = Math.max(...a); if (k > w || (k === w && v > total)){ w = k; total = v; } });
+    if (!total){ const all = lines.flatMap(money); total = all.length ? Math.max(...all) : 0; }
+    let vat = 0; lines.forEach(l => { if (/\bvat\b/i.test(l) && !/vat\s*(no|reg|number)|inc/i.test(l)) money(l).forEach(p => { if (p <= total / 6 + 2 && p > vat) vat = p; }); });
+    const all = lines.join(" "), brand = XBRANDS.find(([n]) => new RegExp("(^|[^a-z])" + n.replace(/[.']/g, ".?") + "([^a-z]|$)", n.length < 4 ? "" : "i").test(all));
+    const type = /\b(litres?|unleaded|diesel|adblue|pump\s*\d)\b/i.test(all) ? "Fuel" : /\b(check[\s-]?in|check[\s-]?out|nights?|room\s*(no|rate|type|only)?|accommodation|reservation|booking ref)\b/i.test(all) && (!brand || brand[1] === "Hotel" || !brand[1]) ? "Hotel" : brand && brand[1] ? brand[1] : /\b(parking|car park|toll)\b/i.test(all) ? "Parking / tolls" : /\b(burger|coffee|tea|latte|sandwich|meal|breakfast|dinner|lunch|chips|pizza|chicken|table|restaurant|cafe)\b/i.test(all) ? "Food" : /\bhotel\b/i.test(all) ? "Hotel" : "";
+    const shop = brand ? brand[0] : (lines.slice(0, 6).find(l => (l.match(/[A-Za-z]/g) || []).length >= 4 && l.length < 45 && !/receipt|invoice|vat|tel|phone|welcome|www|http|@|thank|date|copy|\d{4,}/i.test(l)) || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, "");
+    return { total, vat, date: xDate(lines.join("\n")), shop, type, sure: w >= 4 };
+  }
+  // Find the paper in a picture and cut it out straight. Returns null when the edges aren't clear, so the picture is kept as it is.
+  function cutPaper(src){
+    const k = 320 / Math.max(src.width, src.height), w = Math.round(src.width * k), h = Math.round(src.height * k), s = document.createElement("canvas"); s.width = w; s.height = h;
+    const x = s.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
+    const p = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h), hist = new Array(256).fill(0);
+    for (let i = 0; i < g.length; i++){ g[i] = Math.min(p[i*4], p[i*4+1], p[i*4+2]) * 0.5 + p[i*4+1] * 0.5; hist[g[i]]++; }
+    let sum = 0, sB = 0, wB = 0, best = 0, th = 128; hist.forEach((n, i) => sum += n * i);
+    for (let i = 0; i < 256; i++){ wB += hist[i]; if (!wB) continue; const wF = g.length - wB; if (!wF) break; sB += i * hist[i]; const v = wB * wF * (sB / wB - (sum - sB) / wF) ** 2; if (v > best){ best = v; th = i; } }
+    const seen = new Uint8Array(w * h); let big = null;
+    for (let i = 0; i < g.length; i++){ if (seen[i] || g[i] <= th) continue; const st = [i], c = { n: 0, tl: [1e9], tr: [-1e9], br: [-1e9], bl: [1e9], sum: 0, edge: 0 }; seen[i] = 1;
+      while (st.length){ const q = st.pop(), X = q % w, Y = (q - X) / w; c.n++; c.sum += g[q]; if (!X || !Y || X === w - 1 || Y === h - 1) c.edge++;
+        if (X + Y < c.tl[0]) c.tl = [X + Y, X, Y]; if (X + Y > c.br[0]) c.br = [X + Y, X, Y]; if (X - Y > c.tr[0]) c.tr = [X - Y, X, Y]; if (X - Y < c.bl[0]) c.bl = [X - Y, X, Y];
+        for (const n of [X > 0 && q - 1, X < w - 1 && q + 1, Y > 0 && q - w, Y < h - 1 && q + w]) if (n !== false && !seen[n] && g[n] > th){ seen[n] = 1; st.push(n); } }
+      if (!big || c.n > big.n) big = c; }
+    if (!big || big.n < w * h * 0.12 || big.edge > (w + h) * 0.5) return null;
+    const Q = [big.tl, big.tr, big.br, big.bl].map(a => [a[1], a[2]]), area = Math.abs(Q.reduce((n, a, i) => { const b = Q[(i + 1) % 4]; return n + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+    if (area < w * h * 0.12 || area > w * h * 0.97 || big.n / area < 0.72 || big.n / area > 1.12) return null;
+    let out = 0, on = 0; for (let i = 0; i < g.length; i++) if (g[i] <= th){ out += g[i]; on++; }
+    if (!on || big.sum / big.n - out / on < 28) return null;
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / k, W0 = Math.max(d(Q[0], Q[1]), d(Q[3], Q[2])), H0 = Math.max(d(Q[0], Q[3]), d(Q[1], Q[2])), f = Math.min(1, 2000 / Math.max(W0, H0)), W = Math.round(W0 * f), H = Math.round(H0 * f);
+    if (W < 80 || H < 80) return null;
+    // flat page -> photo: solve the eight numbers of the perspective map
+    const to = Q.map(a => [(a[0] + 0.5) / k, (a[1] + 0.5) / k]), fr = [[0, 0], [W, 0], [W, H], [0, H]], A = [];
+    fr.forEach(([u, v], i) => { const [X, Y] = to[i]; A.push([u, v, 1, 0, 0, 0, -u * X, -v * X, X], [0, 0, 0, u, v, 1, -u * Y, -v * Y, Y]); });
+    for (let i = 0; i < 8; i++){ let m = i; for (let j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j; [A[i], A[m]] = [A[m], A[i]]; if (Math.abs(A[i][i]) < 1e-9) return null; for (let j = 0; j < 8; j++) if (j !== i){ const q = A[j][i] / A[i][i]; for (let c = i; c < 9; c++) A[j][c] -= q * A[i][c]; } }
+    const H_ = A.map((r, i) => r[8] / r[i]), sx = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, src.width, src.height).data, o = document.createElement("canvas"); o.width = W; o.height = H;
+    const ox = o.getContext("2d"), od = ox.createImageData(W, H), O = od.data, sw = src.width, shh = src.height;
+    for (let v = 0, i = 0; v < H; v++) for (let u = 0; u < W; u++, i += 4){
+      const z = H_[6] * u + H_[7] * v + 1, X = Math.max(0, Math.min(sw - 1.01, (H_[0] * u + H_[1] * v + H_[2]) / z)), Y = Math.max(0, Math.min(shh - 1.01, (H_[3] * u + H_[4] * v + H_[5]) / z));
+      const X0 = X | 0, Y0 = Y | 0, a = X - X0, b = Y - Y0, q = (Y0 * sw + X0) * 4, r = q + sw * 4;
+      for (let c = 0; c < 3; c++) O[i + c] = (sx[q + c] * (1 - a) + sx[q + 4 + c] * a) * (1 - b) + (sx[r + c] * (1 - a) + sx[r + 4 + c] * a) * b; O[i + 3] = 255; }
+    ox.putImageData(od, 0, 0); return o;
+  }
+  const fitCanvas = (im, W, H, max) => { const k = Math.min(1, max / Math.max(W, H)), c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); return c; };
+  const asPage = c => { const f = fitCanvas(c, c.width, c.height, 1800); return { src: f.toDataURL("image/jpeg", 0.72), w: f.width, h: f.height }; };
+  async function xOcr(c){
+    if (!canOCR()) return "";
+    const w = await getOcr(), up = c.width < 1000 ? Math.min(2, 1000 / c.width) : 1, z = document.createElement("canvas"); z.width = c.width * up; z.height = c.height * up; const zx = z.getContext("2d"); zx.imageSmoothingQuality = "high"; zx.drawImage(c, 0, 0, z.width, z.height);
+    const go = q => Promise.race([w.recognize(q, {}, { text: true, blocks: false, hocr: false, tsv: false }).then(r => r.data), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 60000))]);
+    const a = await go(flattenPage(z)); if ((a.confidence || 0) >= 60 && readReceipt(a.text).sure) return a.text;
+    const b = await go(z); return readReceipt(b.text).sure && !readReceipt(a.text).sure || (b.confidence || 0) > (a.confidence || 0) + 8 ? b.text : a.text;
+  }
+  let pdfLib = null;
+  function getPdf(){ return pdfLib || (pdfLib = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "pdf/pdf.min.js"; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf/pdf.worker.min.js"; res(window.pdfjsLib); }; s.onerror = () => { pdfLib = null; s.remove(); rej(new Error("pdf reader")); }; document.head.appendChild(s); })); }
+  async function readPdf(file){
+    const lib = await getPdf(), doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise, pages = []; let text = "", firstC = null;
+    for (let n = 1; n <= Math.min(doc.numPages, 8); n++){
+      const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1800 / Math.max(v1.width, v1.height) }), c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await pg.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#fff" }).promise; pages.push(asPage(c)); if (!firstC) firstC = c;
+      const items = (await pg.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5] })).sort((a, b) => b.y - a.y || a.x - b.x);
+      let row = [], y = null; const flush = () => { if (row.length) text += row.sort((a, b) => a.x - b.x).map(r => r.s).join(" ") + "\n"; row = []; };
+      items.forEach(i => { if (y != null && Math.abs(i.y - y) > 3){ flush(); y = i.y; } if (y == null) y = i.y; row.push(i); }); flush();
+    }
+    const more = doc.numPages > 8; doc.destroy();
+    if (text.replace(/\s/g, "").length < 20 && firstC) text = await xOcr(firstC);   // a scanned PDF has no text of its own
+    return { pages, text, more };
+  }
+
+  // ---- the "check the receipt" sheet ----
+  let xr = null, xTurn = 0;
+  function xFill(r){
+    $("xShop").value = r.shop || ""; $("xDate").value = r.date || todayKey(); $("xTotal").value = r.total ? (r.total / 100).toFixed(2) : ""; $("xVat").value = r.vat ? (r.vat / 100).toFixed(2) : ""; $("xNote").value = r.note || "";
+  }
+  function xPics(){
+    $("xTypes").innerHTML = XT.map(t => '<button type="button" class="reason" data-x="type" data-t="'+esc(t)+'" aria-pressed="'+(xr.type === t)+'">'+esc(t)+'</button>').join("");
+    $("xPages").innerHTML = xr.pages.map((p, i) => '<figure><img src="'+p.src+'" alt="Page '+(i + 1)+'"><figcaption>'+(p.whole ? '<button type="button" class="linkbtn" data-x="swap" data-i="'+i+'">'+(p.cut ? 'Show whole picture' : 'Cut out receipt')+'</button>' : '')+'<button type="button" class="linkbtn" data-x="page-del" data-i="'+i+'">Remove</button></figcaption></figure>').join("");
+    $("xPages").hidden = !xr.pages.length;
+  }
+  function xSheet(r, isNew){
+    xTurn++; xr = { ...JSON.parse(JSON.stringify(r)), isNew }; xFill(xr); xPics();
+    $("xTitle").textContent = isNew ? "Check the receipt" : "Edit receipt"; $("xErr").hidden = $("xBusy").hidden = true; $("xDelBtn").hidden = isNew; $("xDelAsk").hidden = true;
+    $("xMailBox").hidden = true; $("xReadHint").hidden = true; $("expSheet").hidden = false; $("expSheet").querySelector(".panel").scrollTop = 0; xDup();
+  }
+  const xBlank = () => ({ id: xid("r"), trip: trip().id, date: "", type: "", shop: "", total: 0, vat: 0, note: "", pages: [], added: Date.now() });
+  const xBusy = t => { $("xBusy").hidden = !t; $("xBusyT").textContent = t || ""; $("xSaveBtn").disabled = !!t; };
+  function xDup(){ const p = toPence($("xTotal").value), d = $("xDate").value, o = xr && recs.find(r => r.id !== xr.id && r.total === p && r.date === d); $("xDupW").hidden = !o; if (o) $("xDupW").textContent = "You already have a receipt for " + gbp(p) + " on that day (" + (o.shop || o.type) + "). Is this the same one?"; }
+  function xSuggest(text, first){
+    const r = readReceipt(text); if (text) xr.text = ((xr.text || "") + "\n" + text).slice(0, 6000);
+    if (first || !$("xTotal").value) if (r.total) $("xTotal").value = (r.total / 100).toFixed(2);
+    if ((first || !$("xVat").value) && r.vat) $("xVat").value = (r.vat / 100).toFixed(2);
+    if (first && r.date) $("xDate").value = r.date;
+    if (!$("xShop").value && r.shop) $("xShop").value = r.shop;
+    if (!xr.type && r.type) xr.type = r.type;
+    const h = $("xReadHint"); h.hidden = false; h.textContent = !r.total && !$("xTotal").value ? "Couldn't read an amount. Type it in from the receipt." : r.sure ? "Read from the receipt. Check the total and date before you save." : "Not sure about the total. Check it against the receipt.";
+    xPics(); xDup();
+  }
+  async function xAddFiles(files, framed){
+    const fresh = !xr; if (fresh) xSheet(xBlank(), true); const mine = xTurn;
+    for (const f of files){
+      try {
+        if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name || "")){
+          xBusy("Opening the PDF…"); const r = await readPdf(f); if (mine !== xTurn) return;
+          const first = !xr.pages.length; xr.pages.push(...r.pages); xSuggest(r.text, first && fresh); if (r.more){ $("xReadHint").textContent += " Only the first 8 pages were kept."; }
+        } else {
+          xBusy("Finding the receipt…"); const url = URL.createObjectURL(f), im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image")); i.src = url; });
+          const c = fitCanvas(im, im.naturalWidth, im.naturalHeight, 2600); URL.revokeObjectURL(url); await new Promise(r => setTimeout(r, 30)); if (mine !== xTurn) return;
+          let cut = null; try { cut = cutPaper(c); } catch (e){ console.error(e); }
+          const first = !xr.pages.length, pg = asPage(cut || c); if (cut){ pg.cut = true; pg.whole = true; pg.other = asPage(c); } xr.pages.push(pg); xPics();
+          xBusy("Reading the receipt…"); const text = await xOcr(cut || c).catch(() => ""); if (mine !== xTurn) return; xSuggest(text, first && fresh);
+        }
+      } catch (e){ console.error(e); if (mine !== xTurn) return; $("xErr").textContent = /pdf reader/.test(e.message) ? "The PDF reader hasn't downloaded yet. Try again when you have signal." : /password/i.test(e.name + e.message) ? "That PDF has a password on it. Open it, take a screenshot and add that instead." : "That file couldn't be opened. Try a photo or a screenshot of it."; $("xErr").hidden = false; }
+    }
+    if (mine === xTurn) xBusy("");
+  }
+  function xClose(){ xTurn++; xr = null; $("expSheet").hidden = true; xBusy(""); renderExp(); if (shareWait.length){ const f = shareWait; shareWait = []; xTake(f); } }
+  async function xSave(){
+    const bad = t => { $("xErr").textContent = t; $("xErr").hidden = false; $("xErr").scrollIntoView({ block: "center" }); };
+    const total = toPence($("xTotal").value), vat = $("xVat").value.trim() ? toPence($("xVat").value) : 0, date = $("xDate").value;
+    if (!total) return bad("Enter the total, for example 24.50."); if (vat == null) return bad("VAT should be an amount like 4.08, or left empty."); if (vat > total / 5) return bad("That VAT looks too high for the total. Check it, or leave it empty."); if (!date) return bad("Enter the date on the receipt."); if (!xr.type) return bad("Pick what it was for.");
+    const { isNew, ...r } = xr; r.pages = r.pages.map(({ src, w, h }) => ({ src, w, h })); Object.assign(r, { total, vat, date, shop: $("xShop").value.trim(), note: $("xNote").value.trim() });
+    try { await xPut("receipts", r); } catch (e){ console.error(e); return bad("The phone couldn't save that. It may be out of storage space."); }
+    recs = recs.filter(o => o.id !== r.id).concat([r]); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+    xClose(); say(isNew ? "Receipt added." : "Receipt saved.");
+  }
+  // files or text shared into the app from an email, Files or Photos
+  let shareWait = [];
+  async function xTake(items){ await xReady; if (trip() && trip().closed) tripAt = trips.length - 1; if (tab !== "exp") setTab("exp"); if (!trip()) return;
+    const files = items.filter(i => i instanceof File), text = items.filter(i => typeof i === "string").join("\n").trim();
+    if (xr){ shareWait.push(...items); return; }
+    if (files.length) await xAddFiles(files); else if (text){ xSheet(xBlank(), true); xText(text); } }
+  function xText(t){ xr.pages.push(...textPages(t)); xSuggest(t, true); }
+  // an email's words, drawn as a page so it sits in the report with the other receipts
+  function textPages(t){
+    const W = 1240, H = 1754, out = []; let c, x, y; const nu = () => { c = document.createElement("canvas"); c.width = W; c.height = H; x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#111"; x.font = "26px sans-serif"; y = 100; }; nu();
+    t.slice(0, 9000).split(/\n/).forEach(l => { let cur = ""; const put = () => { if (y > H - 80 && out.length < 3){ out.push(asPage(c)); nu(); } x.fillText(cur, 90, y); y += 38; cur = ""; }; l.split(/\s+/).forEach(w => { if (x.measureText(cur + " " + w).width > W - 180) put(); cur += (cur ? " " : "") + w; }); put(); });
+    out.push(asPage(c)); return out;
+  }
+
+  // ---- report ----
+  const xName = t => { const l = recsOf(t); return "Expenses " + (l.length ? l[0].date + (l[l.length - 1].date !== l[0].date ? " to " + l[l.length - 1].date : "") : todayKey()) + (S().driver ? " " + S().driver.replace(/[^\w ]+/g, "") : ""); };
+  function buildExpPdf(){
+    if (!window.jspdf){ say("The report maker hasn't loaded. Close and reopen the app."); return null; }
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", compress: true }), t = trip(), list = recsOf(t), W = 210, M = 14, ink = [25,29,35], mute = [110,118,130], rule = [220,224,230], clar = [140,29,63];
+    const pd = v => gbp(v).replace("−", "-"), day = k => dateOf(k).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const top = title => { doc.setFillColor(...ink); doc.rect(0, 0, W, 28, "F"); doc.setFillColor(255,182,39); doc.rect(0, 28, W, 1.2, "F"); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(255,182,39); doc.text("SONDAD DROP RUNNER", M, 10.5, { charSpace: 0.9 }); doc.setTextColor(255,255,255); doc.setFontSize(17); doc.text(title, M, 20.5); doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(S().driver || "", W - M, 20.5, { align: "right" }); };
+    top("Expenses report"); const sent = sentOf(t), spent = spentOf(t), left = sent - spent; let y = 38;
+    const boxes = [["Money sent", pd(sent)], ["Spent", pd(spent)], [left < 0 ? "Owed to driver" : "Left over", pd(Math.abs(left))], ["VAT on receipts", pd(list.reduce((n, r) => n + (r.vat || 0), 0))]], bw = (W - 2 * M - 12) / 4;
+    boxes.forEach(([a, b], i) => { const x = M + i * (bw + 4); doc.setDrawColor(...rule); doc.setFillColor(246,248,251); doc.roundedRect(x, y, bw, 19, 2, 2, "FD"); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...mute); doc.text(a.toUpperCase(), x + 3, y + 5.5); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...clar); doc.text(b, x + 3, y + 14); }); y += 27;
+    const by = XT.map(k => [k, list.filter(r => r.type === k)]).filter(a => a[1].length); doc.setFontSize(9.5);
+    by.forEach(([k, l]) => { doc.setFont("helvetica","normal"); doc.setTextColor(...ink); doc.text(k + " (" + l.length + ")", M, y); doc.setFont("helvetica","bold"); doc.text(pd(l.reduce((n, r) => n + r.total, 0)), M + 72, y, { align: "right" }); y += 5.5; }); y += 4;
+    const cols = [["No.", 10], ["Date", 25], ["Where", 50], ["For", 28], ["Note", 33], ["VAT", 17], ["Total", 19]], num = i => i > 4;
+    const head = () => { doc.setFillColor(...ink); doc.rect(M, y, W - 2 * M, 7.5, "F"); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(255,255,255); let x = M + 2; cols.forEach(([c, w], i) => { doc.text(c, num(i) ? x + w - 4 : x, y + 5, num(i) ? { align: "right" } : {}); x += w; }); y += 7.5; };
+    const row = (r, bold) => { doc.setFontSize(8.5); const cells = r.map((c, i) => doc.splitTextToSize(String(c), cols[i][1] - 3)), hh = Math.max(...cells.map(c => c.length)) * 3.9 + 3.6; if (y + hh > 278){ doc.addPage(); top("Expenses report"); y = 36; head(); doc.setFontSize(8.5); } let x = M + 2; cells.forEach((c, i) => { doc.setFont("helvetica", bold || i === 6 ? "bold" : "normal"); doc.setTextColor(...ink); doc.text(c, num(i) ? x + cols[i][1] - 4 : x, y + 4.6, num(i) ? { align: "right" } : {}); x += cols[i][1]; }); doc.setDrawColor(...rule); doc.line(M, y + hh, W - M, y + hh); y += hh; };
+    head(); list.forEach((r, i) => row([i + 1, day(r.date), r.shop || "-", r.type, r.note || "", r.vat ? pd(r.vat) : "-", pd(r.total)])); row(["", "", "Total", "", "", pd(list.reduce((n, r) => n + (r.vat || 0), 0)), pd(spent)], true);
+    if ((t.money || []).length){ y += 8; if (y > 262){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text("Money sent", M, y); y += 5.5; doc.setFontSize(9); t.money.forEach(m => { if (y > 280){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","normal"); doc.text(day(m.date) + "   " + (m.note || "Money sent"), M, y); doc.text(pd(m.p), M + 100, y, { align: "right" }); y += 5; }); }
+    list.forEach((r, i) => { if (!r.pages.length) return; r.pages.forEach((p, n) => { doc.addPage(); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...ink); doc.text("Receipt " + (i + 1) + ": " + (r.shop || r.type).slice(0, 50), M, 12); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...mute); doc.text(day(r.date) + "  ·  " + r.type + "  ·  " + pd(r.total) + (r.pages.length > 1 ? "  ·  page " + (n + 1) + " of " + r.pages.length : ""), M, 17.5); const k = Math.min((W - 2 * M) / p.w, 258 / p.h, 0.2), w = p.w * k, hh = p.h * k; doc.addImage(p.src, "JPEG", (W - w) / 2, 23, w, hh); }); });
+    const noPic = list.map((r, i) => r.pages.length ? 0 : i + 1).filter(Boolean), N = doc.getNumberOfPages(); for (let i = 1; i <= N; i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...mute); doc.text((i === 1 && noPic.length ? "No picture for receipt " + noPic.join(", ") + ".  " : "") + "Made " + new Date().toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) + ".", M, 290); doc.text("Page " + i + " of " + N, W - M, 290, { align: "right" }); }
+    return { blob: doc.output("blob"), name: xName(t) + ".pdf" };
+  }
+  function buildExpCsv(){
+    const t = trip(), q = v => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v) && !/^-?[\d.]+$/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, m = p => (p / 100).toFixed(2), list = recsOf(t);
+    const rows = [["No.", "Date", "Where", "For", "Note", "VAT", "Total"], ...list.map((r, i) => [i + 1, r.date, r.shop, r.type, r.note, r.vat ? m(r.vat) : "", m(r.total)]), [], ["", "", "", "", "Spent", "", m(spentOf(t))], ["", "", "", "", "Money sent", "", m(sentOf(t))], ["", "", "", "", "Left over", "", m(sentOf(t) - spentOf(t))]];
+    return { blob: new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }), name: xName(t) + ".csv" };
+  }
+  async function sendExp(){
+    const a = buildExpPdf(); if (!a) return; const b = buildExpCsv(), files = [new File([a.blob], a.name, { type: "application/pdf" }), new File([b.blob], b.name, { type: "text/csv" })];
+    try { if (navigator.canShare && navigator.canShare({ files })){ await navigator.share({ files, title: a.name.replace(/\.pdf$/, "") }); return; } } catch (e){ if (e && e.name === "AbortError") return; }
+    saveBlobFile(a.blob, a.name, "Report saved to your downloads. Attach it to an email to send it."); setTimeout(() => saveBlobFile(b.blob, b.name, "Report and spreadsheet saved to your downloads."), 700);
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-x]"); if (!b) return; const a = b.dataset.x, t = trip();
+    switch (a){
+      case "prev": if (tripAt) tripAt--; moneyOpen = closeAsk = false; return renderExp();
+      case "next": if (tripAt < trips.length - 1) tripAt++; moneyOpen = closeAsk = false; return renderExp();
+      case "money": moneyOpen = true; await renderExp(); $("xmAmt").focus(); return;
+      case "money-no": moneyOpen = false; return renderExp();
+      case "money-save": { const p = toPence($("xmAmt").value); if (!p || !$("xmDate").value){ $("xmErr").textContent = "Enter the amount, for example 300."; $("xmErr").hidden = false; return; } t.money = (t.money || []).concat([{ id: xid("m"), p, date: $("xmDate").value }]); await xPut("trips", t); moneyOpen = false; return renderExp(); }
+      case "money-del": t.money = t.money.filter(m => m.id !== b.dataset.id); await xPut("trips", t); return renderExp();
+      case "scan": return openCam("receipt");
+      case "file": return $("expIn").click();
+      case "mail": xSheet(xBlank(), true); $("xMailBox").hidden = false; return;
+      case "mail-read": { const v = $("xMail").value.trim(); if (!v) return; $("xMailBox").hidden = true; $("xMail").value = ""; return xText(v); }
+      case "open": { const r = recs.find(o => o.id === b.dataset.id); if (r) xSheet(r, false); return; }
+      case "type": xr.type = b.dataset.t; $("xErr").hidden = true; return xPics();
+      case "swap": { const p = xr.pages[+b.dataset.i], o = p.other; if (o) xr.pages[+b.dataset.i] = { ...o, whole: true, cut: !p.cut, other: { src: p.src, w: p.w, h: p.h } }; return xPics(); }
+      case "page-del": xr.pages.splice(+b.dataset.i, 1); return xPics();
+      case "page-scan": return openCam("receipt");
+      case "page-file": return $("expIn").click();
+      case "save": return xSave();
+      case "cancel": return xClose();
+      case "del": $("xDelAsk").hidden = false; return;
+      case "del-no": $("xDelAsk").hidden = true; return;
+      case "del-yes": await xDel("receipts", xr.id); recs = recs.filter(r => r.id !== xr.id); xClose(); return say("Receipt deleted.");
+      case "send": return sendExp();
+      case "pdf": { const r = buildExpPdf(); if (r) deliverPdf(r.blob, r.name); return; }
+      case "csv": { const r = buildExpCsv(); return saveBlobFile(r.blob, r.name, "Spreadsheet saved to your downloads."); }
+      case "close": closeAsk = true; return renderExp();
+      case "close-no": closeAsk = false; return renderExp();
+      case "close-yes": { const left = sentOf(t) - spentOf(t); t.closed = Date.now(); const n = { id: xid("t"), made: Date.now(), money: left > 0 ? [{ id: xid("m"), p: left, date: todayKey(), note: "Left from last time" }] : [] }; await xPut("trips", t); await xPut("trips", n); trips.push(n); tripAt = trips.length - 1; closeAsk = false; await renderExp(); return say("Finished. The old ones are still here under ‹."); }
+      case "reopen": delete t.closed; await xPut("trips", t); return renderExp();
+      case "shape": camShape(b.dataset.s); return;
+    }
+  });
+  $("expIn").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) xAddFiles(f); };
+  $("expCam").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) xAddFiles(f); };
+  ["xTotal", "xDate"].forEach(i => $(i).addEventListener("input", xDup));
+  // something shared to the app was left here by the service worker
+  async function takeShared(){
+    if (!/[?&]shared=1/.test(location.search) || !document.body.classList.contains("unlocked")) return;
+    history.replaceState(null, "", location.pathname);
+    try { const c = await caches.open("fdr-shared"), out = []; for (const k of await c.keys()){ const r = await c.match(k), n = decodeURIComponent(r.headers.get("x-name") || ""); if (n) out.push(new File([await r.blob()], n, { type: r.headers.get("content-type") || "" })); else out.push(await r.text()); await c.delete(k); } if (out.length) xTake(out); else setTab("exp"); } catch (e){ console.error(e); }
+  }
+
   // ---------- boot ----------
   const cached = lsRead(); if (cached) state = cached;
-  setTab(state.date === todayKey() && state.shift && state.shift.in ? "run" : "shift"); applyScanMode();
+  setTab(state.date === todayKey() && state.shift && state.shift.in ? "run" : "shift"); applyScanMode(); takeShared();
 
   if (!canScan()) status("Photo reading isn't available on this phone. Use Add drop to type addresses.");
   else if (!ocrWorker) status("");

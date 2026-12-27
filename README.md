@@ -52,3 +52,7 @@ It then opens full screen from its own icon.
 ## Updating the app
 
 Upload the changed file(s) over the old ones on GitHub (**Add file** > **Upload files**). Drivers get the new version the next time they open the app with a signal; occasionally they may need to close and reopen it twice.
+
+## PDF reader (pdf/)
+
+`pdf/` holds pdf.js 3.11.174 (Apache License 2.0, see `pdf/LICENSE`), used to open PDF receipts in Expenses.
