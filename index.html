@@ -321,7 +321,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 <body>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v28</span>
+    <span class="ver" id="appVer" title="App version">v29</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Fusion Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -655,6 +655,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const m = String(s.address || "").match(new RegExp(PC_RE.source, "gi"));
     return m ? m[m.length - 1] : "";
   }
+  // towns across the UK and their postcode districts (from OS Open Names), to check postcodes on notes from further afield
+  let BIGTOWNS = null;
+  fetch("towns.json").then(r => r.ok ? r.json() : null).then(d => { BIGTOWNS = d; }).catch(() => {});
   fetch("ukpc.json").then(r => r.ok ? r.json() : null).then(d => { PCDB = d; render(); }).catch(() => {});
   const CFG = window.FDR_CONFIG || {};
   // exact positions of full postcodes, looked up once from postcodes.io and kept on the phone
@@ -1656,7 +1659,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       + '<div class="addr"><span class="pcs">'+esc(normPc(S().depot))+'</span></div>'
       + (legsNow.backLeg ? '<div class="leg">'+fmtMi(legsNow.backLeg.mi)+' mi · '+(legsNow.source === 'google' ? '' : 'about ')+fmtT(legsNow.backLeg.min)+' from last drop</div>' : '')
       + '</div></div><div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+esc(dirUrl({ postcode: S().depot }))+'">Directions</a>'
-      + (state.finishedAt ? '' : (!nxt ? '<button class="btn small" data-act="finish">Back at base · finish day</button>' : ''))
+      + (state.finishedAt ? '' : (!nxt ? '<button class="btn small" data-act="finish">'+(returnsToBase() ? 'Back at base · finish day' : 'Finish day')+'</button>' : ''))
       + '</div></li>' : '');
 
     renderTotals(); renderWho(); renderShift();
@@ -2251,6 +2254,9 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
     lines.forEach(l => { const low = " " + l.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ") + " ";
       for (const t in TOWNS) if (low.includes(" " + t + " ")){ const d = TOWNS[t], area = d[0].match(/^[A-Z]+/)[0], dists = d.some(x => /\d/.test(x)) ? d : null;
         if (!best || (dists ? dists.length : 99) <= (best.dists ? best.dists.length : 99)) best = { area, dists }; } });
+    // not one of our local towns: try the UK-wide list, but only for a line that is just the town's name
+    if (!best && BIGTOWNS) lines.forEach(l => { const t = l.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(), d = t.length > 3 && BIGTOWNS[t];
+      if (d && d.length && (!best || d.length < best.dists.length)) best = { area: d[0].match(/^[A-Z]+/)[0], dists: d }; });
     return best;
   }
   const townArea = lines => { const t = townInfo(lines); return t ? t.area : ""; };
@@ -2366,6 +2372,18 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
     const hint = townInfo(labelIdx >= 0 ? lines.slice(labelIdx, labelIdx + 10) : lines);
     const pcs = [];
     lines.forEach((l, i) => { const f = pcInLine(l, hint); if (f) pcs.push({ i, ...f }); });
+    // the town on the note says which postcode area to expect: a "postcode" from another area is a misread of some other line
+    const ar = s => (s.match(/^[A-Z]+/) || [""])[0];
+    if (hint && hint.dists) for (let k = pcs.length - 1; k >= 0; k--) if (!hint.dists.some(d => ar(d) === ar(pcs[k].pc))) pcs.splice(k, 1);
+    // none left: a postcode-shaped line whose last half fits one of the town's districts ("ENG6 1AS" in Waltham Abbey -> EN9 1AS)
+    let pcGuess = "";
+    if (!pcs.length && hint && hint.dists && hint.dists.length <= 4 && PCDB)
+      for (let i = lines.length - 1; i >= 0 && !pcs.length; i--){
+        const ws = pcChars(lines[i]).replace(/[^A-Z0-9 ]/g, " ").trim().split(/\s+/), m = ws.join(" ").match(/\b([A-Z][A-Z0-9]{1,4})\s?([0-9OIS][A-Z0-9]{2})$/); if (!m) continue;
+        const inw = m[2].replace(/^O/, "0").replace(/^I/, "1").replace(/^S/, "5"); if (!/^\d[ABD-HJLNP-UW-Z]{2}$/.test(inw)) continue;
+        const near = hint.dists.filter(d => lev(d, m[1]) <= 2 && PCDB.s[d + " " + inw[0]]);
+        if (near.length === 1){ pcs.push({ i, pc: near[0] + " " + inw, at: ws.length - m[0].split(" ").length, len: m[0].length, score: 1 }); pcGuess = m[1] + " " + m[2]; }
+      }
     const okPcs = pcs.filter(p => !lines.slice(Math.max(0, p.i - 4), p.i + 1).some(l => SENDER_RE.test(l)));
     let pick = null, block = [];
     if (labelIdx >= 0){
@@ -2417,7 +2435,7 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
       if (/^(centre|center|house|park|building|buildings|estate|court|hall|campus|complex|exchange|works|mill|mills|plaza|quarter|point|chambers)$/i.test(clean[a]) && clean[a - 1].split(" ").length >= 2 && !/^\d/.test(clean[a - 1]) && !STREET_RE.test(clean[a - 1]))
         clean.splice(a - 1, 2, clean[a - 1] + " " + clean[a]);
     const phoneM = text.match(/(?:\+44\s?|0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/);
-    return { name: clean[0] || "", address: clean.slice(1).join(", "), postcode: pick ? pick.pc : "", phone: phoneM ? phoneM[0] : "", note,
+    return { pcGuess: pick && pcGuess ? pcGuess : "", name: clean[0] || "", address: clean.slice(1).join(", "), postcode: pick ? pick.pc : "", phone: phoneM ? phoneM[0] : "", note,
              postcodes: [...new Set(pcs.map(p => p.pc))], lines };
   }
   const TEXT_PROMPT = t => `Below is text read by a phone camera from a UK delivery note (it may have OCR mistakes and columns run together). The sender is the paper distributor Its-Print — ignore its name and address. Find the "Deliver to" / "Ship to" customer; if only an invoice address exists, use that. Fix obvious OCR errors in the postcode (O→0, I→1 in the digit positions).
@@ -2501,6 +2519,9 @@ ${t.slice(0, 6000)}`;
           pcFix = await rereadPc(w, data.cv || used, data, town) || "";
           const fo = pcFix.split(" ")[0];
           if (pcFix && first.postcode && town && town.dists && !town.dists.includes(fo)) pcFix = "";
+          // a re-read from a completely different postcode area to the town's is a misread of another line ("13 The" -> L3 7HE)
+          const ar = s => (s.match(/^[A-Z]+/) || [""])[0];
+          if (pcFix && town && town.dists && !town.dists.some(d => ar(d) === ar(fo))) pcFix = "";
           let final = pcFix || first.postcode;
           // one character off the town's own district (LS25 for Morley's LS27): use the town's, if that postcode area exists
           if (final && town && town.dists && PCDB){ const [fo2, fi] = final.split(" "), near = town.dists.filter(d => !town.dists.includes(fo2) && lev(d, fo2) === 1 && PCDB.s[d + " " + fi[0]]);
@@ -2517,6 +2538,7 @@ ${t.slice(0, 6000)}`;
         ls.splice(ui >= 0 ? ui : ls.length, 0, pcFix);
         const again = parseNote(ls.join("\n")); Object.assign(parsed, { name: again.name, address: again.address, note: again.note || parsed.note });
       }
+      if (!pcFix && parsed.pcGuess && !pcDoubt) pcDoubt = "Postcode read as " + parsed.pcGuess + ", taken as " + parsed.postcode + " from the town. Check it against the note.";
       if (pcFix){ parsed.postcode = pcFix; parsed.address = parsed.address.split(", ").filter(x => !/^[A-Z0-9]{2,4}\s?[A-Z0-9]{2,4}$/i.test(x) || /[a-z]{3}/.test(x)).join(", "); }
       let r = parsed;
       if (sample && sampleText && (data.text || "").trim().length > 20){
