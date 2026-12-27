@@ -1,4 +1,4 @@
-# Fusion Drop Runner
+# Sondad Drop Runner
 
 A phone app for delivery drivers. Photograph each numbered delivery note to build the day's drops, get one-tap directions to every stop, and see the run's road miles and drive time.
 
@@ -23,7 +23,7 @@ Drivers pick up changes the next time they open the app with a signal.
 
 1. On github.com, click **+** (top right) > **New repository**. Name it `drop-runner`, set it to **Public**, tick nothing else, and click **Create repository**.
 2. On the new repo page, click **uploading an existing file**.
-3. Unzip `fusion-drop-runner.zip` on your computer, open the folder, select **everything inside it** (including the `icons` and `ocr` folders) and drag it onto the GitHub page. Wait for all files to finish, then click **Commit changes**.
+3. Unzip `sondad-drop-runner.zip` on your computer, open the folder, select **everything inside it** (including the `icons` and `ocr` folders) and drag it onto the GitHub page. Wait for all files to finish, then click **Commit changes**.
 4. Go to **Settings** > **Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, **Branch** to `main` and `/ (root)`, then **Save**.
 5. After a minute or two the page shows the address, like `https://YOURNAME.github.io/drop-runner/`. That's the link for the drivers.
 

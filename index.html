@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fusion Drop Runner</title>
+<title>Sondad Drop Runner</title>
 <meta name="theme-color" content="#191d23">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" href="icons/fusion-32.png">
-<link rel="apple-touch-icon" href="icons/fusion-apple-180.png">
+<link rel="icon" type="image/png" href="icons/sondad-32.png">
+<link rel="apple-touch-icon" href="icons/sondad-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
@@ -275,6 +275,14 @@ details.more summary{cursor:pointer;color:var(--neon);font-size:14px}
 #hrSet summary{cursor:pointer;color:var(--neon);font-size:15px;font-weight:600}
 #hrSet[open]{display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){.next{animation:none}}
+/* access code screen */
+.lock{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.lockbox{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.lockbox h2{font-size:24px}
+.lockbox input{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:24px;text-align:center;letter-spacing:.3em;color:var(--fg)}
+.lockbox .btn{width:100%}
+.lockbox .err{width:100%}
+body.unlocked .lock{display:none}
 
 /* ---- pages and tab bar ---- */
 body:not(.pg-run) [data-page="run"],body:not(.pg-shift) [data-page="shift"],body:not(.pg-week) [data-page="week"],body:not(.pg-set) [data-page="set"]{display:none!important}
@@ -319,11 +327,21 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </style>
 </head>
 <body>
+<div id="lockScreen" class="lock" role="dialog" aria-labelledby="lockTitle">
+  <form class="lockbox" id="lockForm" autocomplete="off">
+    <img src="icons/sondad-192.png" alt="" width="84" height="84" style="border-radius:18px">
+    <h2 id="lockTitle">Sondad Drop Runner</h2>
+    <p class="hint">Enter the access code to use the app.</p>
+    <input id="lockCode" inputmode="numeric" pattern="[0-9]*" maxlength="12" class="num" placeholder="Access code" aria-label="Access code">
+    <div id="lockErr" class="err" hidden>That code isn't right.</div>
+    <button class="btn primary" type="submit">Unlock</button>
+  </form>
+</div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v29</span>
+    <span class="ver" id="appVer" title="App version">v30</span>
     <div>
-      <div class="label"><span style="color:var(--sign)">Fusion Drop Runner</span> · <span id="dateLabel">Today</span></div>
+      <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
       <button type="button" class="who" id="who" aria-label="Driver and van"></button>
     </div>
@@ -542,6 +560,18 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  // ---- access code: the app only opens on phones that have entered the current code ----
+  // To lock everyone out and hand out a new code, change ACCESS_HASH (sha256 of "sondad-drop-runner:" + code).
+  const ACCESS_HASH = "3fafe2e8d011bd76a7d5f4ca574d227f9bea05da32945a8d5823c299ef5f269c", ACCESS_KEY = "dropRunner.access";
+  const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(b => b.toString(16).padStart(2, "0")).join("");
+  try { if (localStorage.getItem(ACCESS_KEY) === ACCESS_HASH) document.body.classList.add("unlocked"); } catch {}
+  if (!document.body.classList.contains("unlocked")) setTimeout(() => { const i = $("lockCode"); if (i) i.focus(); }, 300);
+  $("lockForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const h = await sha("sondad-drop-runner:" + $("lockCode").value.replace(/\D/g, ""));
+    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); } catch {} document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
+    else { $("lockErr").hidden = false; $("lockCode").select(); }
+  });
   const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
   const fmtDay = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); };
   const PC_RE = /\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/i;
@@ -935,7 +965,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     try {
       if ("Notification" in window && Notification.permission === "granted"){
         const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
-        const opts = { body, tag: "fdr-break", renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: "icons/fusion-192.png", badge: "icons/fusion-192.png" };
+        const opts = { body, tag: "fdr-break", renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: "icons/sondad-192.png", badge: "icons/sondad-192.png" };
         if (reg) await reg.showNotification("Break over", opts); else new Notification("Break over", opts);
       }
     } catch (e){ console.error(e); }
@@ -1314,7 +1344,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit:"mm", format:"a4" }), PW = 210, M = 14, ink = [25,29,35], mute = [110,118,130], rule = [220,224,230], green = [20,140,70], red = [190,40,40];
     const rows = hoursRows(hrOff), keys = weekKeys(hrOff);
     doc.setFillColor(...ink); doc.rect(0, 0, PW, 28, "F"); doc.setFillColor(74,163,255); doc.rect(0, 28, PW, 1.2, "F");
-    doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(74,163,255); doc.text("FUSION DROP RUNNER · PRIVATE", M, 10.5, { charSpace: 0.9 });
+    doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(74,163,255); doc.text("SONDAD DROP RUNNER · PRIVATE", M, 10.5, { charSpace: 0.9 });
     doc.setTextColor(255,255,255); doc.setFontSize(17); doc.text("My hours", M, 20.5);
     doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(weekTitle({ from: keys[0], to: keys[4] }) + (S().driver ? " · " + S().driver : ""), PW - M, 20.5, { align:"right" });
     let y = 38;
@@ -1353,7 +1383,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     const driver = weekSetting(W, "driver"), van = weekSetting(W, "van");
     const header = () => {
       doc.setFillColor(...ink); doc.rect(0, 0, PW, 28, "F"); doc.setFillColor(74,163,255); doc.rect(0, 28, PW, 1.2, "F");
-      doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(74,163,255); doc.text("FUSION DROP RUNNER", M, 10.5, { charSpace: 0.9 });
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(74,163,255); doc.text("SONDAD DROP RUNNER", M, 10.5, { charSpace: 0.9 });
       doc.setTextColor(255,255,255); doc.setFontSize(17); doc.text("Weekly report", M, 20.5);
       doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text("Week commencing " + dateOf(W.from).toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long", year:"numeric" }), PW - M, 20.5, { align:"right" });
     };
@@ -1703,7 +1733,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       doc.setFillColor(...ink); doc.rect(0, 0, W, 28, "F");
       doc.setFillColor(74,163,255); doc.rect(0, 28, W, 1.2, "F");
       doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(74,163,255);
-      doc.text("FUSION DROP RUNNER", M, 10.5, { charSpace: 0.9 });
+      doc.text("SONDAD DROP RUNNER", M, 10.5, { charSpace: 0.9 });
       doc.setTextColor(255,255,255); doc.setFontSize(17); doc.text("Delivery report", M, 20.5);
       doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(day, W - M, 20.5, { align:"right" });
     };
@@ -2344,7 +2374,7 @@ Set "readable" to false if this is not a delivery note or the address cannot be 
   // "Delivery Address" as the camera may read it ("Delivery Adgreg", "Elivery Address"), and scraps of it ("Deli", "2 Delivef")
   const LABEL_RE = /(deliver(y)?\s*(to|address|point)|ship\s*to|consignee|delivered\s*to|\b(d|cl)?eliv\w{0,5}\s+(ad|acl)\w{2,7})\s*:?/i;
   const LABEL_BIT = /^\W*\d*\s*(d|cl)?eli[a-z]{0,5}\W*$/i;
-  const HEADER_RE = /\b(fusion|explore\s*paper|delivery\s*no\w*|despatched|dispatched|product|description|qty|quantity|order\s*(number|no|date|ref)|account\s*ref|page\s*\d)\b/i;
+  const HEADER_RE = /\b(fusion|sondad|flooring\s*sampling|explore\s*paper|delivery\s*no\w*|despatched|dispatched|product|description|qty|quantity|order\s*(number|no|date|ref)|account\s*ref|page\s*\d)\b/i;
   function columnText(d){
     const L = [];
     (d.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => {

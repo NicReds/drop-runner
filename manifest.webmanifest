@@ -1,5 +1,5 @@
 {
-  "name": "Fusion Drop Runner",
+  "name": "Sondad Drop Runner",
   "short_name": "Drop Runner",
   "description": "Scan delivery notes, plan the day's drops and get directions.",
   "start_url": "./",
@@ -9,25 +9,25 @@
   "theme_color": "#191d23",
   "icons": [
     {
-      "src": "icons/fusion-192.png",
+      "src": "icons/sondad-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/fusion-512.png",
+      "src": "icons/sondad-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/fusion-maskable-512.png",
+      "src": "icons/sondad-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/fusion-mono-512.png",
+      "src": "icons/sondad-mono-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "monochrome"
