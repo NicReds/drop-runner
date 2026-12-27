@@ -353,7 +353,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v32</span>
+    <span class="ver" id="appVer" title="App version">v33</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -578,12 +578,30 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   // To lock everyone out and hand out a new code, change ACCESS_HASH (sha256 of "sondad-drop-runner:" + code).
   const ACCESS_HASH = "3fafe2e8d011bd76a7d5f4ca574d227f9bea05da32945a8d5823c299ef5f269c", ACCESS_KEY = "dropRunner.access";
   const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(b => b.toString(16).padStart(2, "0")).join("");
-  try { if (localStorage.getItem(ACCESS_KEY) === ACCESS_HASH) document.body.classList.add("unlocked"); } catch {}
+  // One-off clear-out (27 Dec 2026, asked for by Nic): keeps today's run, removes earlier runs and resets the hours balance.
+  // Runs once, only on an unlocked phone, and keeps a copy of what it removed under dropRunner.v1.backup1.
+  function resetOnce(){
+    try {
+      const L = "dropRunner.v1"; if (localStorage.getItem(L + ".reset1")) return false;
+      const d = new Date(), today = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      const bk = {}; [L + ".days", L + ".me"].forEach(k => bk[k] = localStorage.getItem(k));
+      localStorage.setItem(L + ".backup1", JSON.stringify(bk));
+      const days = JSON.parse(localStorage.getItem(L + ".days") || "{}") || {}, keep = {};
+      if (days[today]) keep[today] = days[today];
+      localStorage.setItem(L + ".days", JSON.stringify(keep));
+      const me = JSON.parse(localStorage.getItem(L + ".me") || "{}") || {};
+      me.ledger = {}; me.adj = 0; me.marks = {};
+      localStorage.setItem(L + ".me", JSON.stringify(me));
+      localStorage.setItem(L + ".reset1", String(Date.now()));
+      return true;
+    } catch { return false; }
+  }
+  try { if (localStorage.getItem(ACCESS_KEY) === ACCESS_HASH){ document.body.classList.add("unlocked"); resetOnce(); } } catch {}
   if (!document.body.classList.contains("unlocked")) setTimeout(() => { const i = $("lockCode"); if (i) i.focus(); }, 300);
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
     const h = await sha("sondad-drop-runner:" + $("lockCode").value.replace(/\D/g, ""));
-    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); } catch {} document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
+    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); } catch {} if (resetOnce()){ location.reload(); return; } document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
     else { $("lockErr").hidden = false; $("lockCode").select(); }
   });
   const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
