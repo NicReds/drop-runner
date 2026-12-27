@@ -1,8 +1,8 @@
 // Keeps Sondad Drop Runner working with a poor signal: app files come from the phone,
 // and the page itself is refreshed from the web whenever there is a connection.
-const VERSION = "fdr-v33";
+const VERSION = "fdr-v34";
 const CORE = ["./", "index.html", "config.js", "manifest.webmanifest", "ukpc.json", "towns.json", "tesseract.min.js",
-  "jspdf.umd.min.js", "icons/sondad-192.png", "icons/sondad-512.png", "icons/sondad-apple-180.png"];
+  "jspdf.umd.min.js", "icons/sondad2-192.png", "icons/sondad2-512.png", "icons/sondad2-apple-180.png"];
 const HEAVY = ["ocr/worker.min.js", "ocr/core/tesseract-core-simd-lstm.wasm.js", "ocr/core/tesseract-core-lstm.wasm.js", "ocr/lang/eng-data.wasm"];
 
 self.addEventListener("install", e => {

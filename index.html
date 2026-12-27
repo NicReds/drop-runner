@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" href="icons/sondad-32.png">
-<link rel="apple-touch-icon" href="icons/sondad-apple-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=34">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
+<link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
@@ -343,7 +344,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 <body>
 <div id="lockScreen" class="lock" role="dialog" aria-labelledby="lockTitle">
   <form class="lockbox" id="lockForm" autocomplete="off">
-    <img src="icons/sondad-192.png" alt="" width="84" height="84" style="border-radius:18px">
+    <img src="icons/sondad2-192.png" alt="" width="84" height="84" style="border-radius:18px">
     <h2 id="lockTitle">Sondad Drop Runner</h2>
     <p class="hint">Enter the access code to use the app.</p>
     <input id="lockCode" inputmode="numeric" pattern="[0-9]*" maxlength="12" class="num" placeholder="Access code" aria-label="Access code">
@@ -353,7 +354,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v33</span>
+    <span class="ver" id="appVer" title="App version">v34</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -423,6 +424,15 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       </div>
       <div class="hint" id="setHint">Miles and times are estimates from postcode locations, adjusted for road distance. Enter the van's odometer for the real mileage.</div>
     </div>
+  </section>
+  <section class="totals" data-page="set" aria-label="Access code">
+    <span class="label">Access code</span>
+    <div id="codeShow" class="num" style="font-size:26px;letter-spacing:.18em;font-weight:600" hidden></div>
+    <form id="codeAsk" hidden style="display:flex;gap:8px">
+      <input id="codeIn" inputmode="numeric" maxlength="12" class="num" placeholder="Type it once" aria-label="Access code" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--fg)">
+      <button class="btn" type="submit">Save</button>
+    </form>
+    <div class="hint" id="codeHint"></div>
   </section>
   <section class="totals" data-page="set" aria-label="Van check">
     <span class="label">Van check</span>
@@ -576,8 +586,23 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   const $ = id => document.getElementById(id);
   // ---- access code: the app only opens on phones that have entered the current code ----
   // To lock everyone out and hand out a new code, change ACCESS_HASH (sha256 of "sondad-drop-runner:" + code).
-  const ACCESS_HASH = "3fafe2e8d011bd76a7d5f4ca574d227f9bea05da32945a8d5823c299ef5f269c", ACCESS_KEY = "dropRunner.access";
+  const ACCESS_HASH = "3fafe2e8d011bd76a7d5f4ca574d227f9bea05da32945a8d5823c299ef5f269c", ACCESS_KEY = "dropRunner.access", CODE_KEY = "dropRunner.accessCode";
   const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map(b => b.toString(16).padStart(2, "0")).join("");
+  // Settings shows the code typed on this phone. It is kept on the phone only: this page is public, so the code is never written in it.
+  async function showCode(msg){
+    let c = ""; try { c = localStorage.getItem(CODE_KEY) || ""; } catch {}
+    if (c && await sha("sondad-drop-runner:" + c) !== ACCESS_HASH) c = "";
+    $("codeShow").hidden = !c; $("codeShow").textContent = c;
+    $("codeAsk").style.display = c ? "none" : "flex"; $("codeAsk").hidden = !!c;
+    $("codeHint").textContent = msg || (c ? "Needed to open the app on a new phone or after a reinstall. Only share it with people who should use the app." : "This phone was unlocked before the app kept the code. Type it once and it will show here from then on.");
+  }
+  $("codeAsk").addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = $("codeIn").value.replace(/\D/g, "");
+    if (await sha("sondad-drop-runner:" + c) !== ACCESS_HASH) return showCode("That code isn't right. Check it and try again.");
+    try { localStorage.setItem(CODE_KEY, c); } catch {}
+    showCode();
+  });
   // One-off clear-out (27 Dec 2026, asked for by Nic): keeps today's run, removes earlier runs and resets the hours balance.
   // Runs once, only on an unlocked phone, and keeps a copy of what it removed under dropRunner.v1.backup1.
   function resetOnce(){
@@ -600,8 +625,8 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
   if (!document.body.classList.contains("unlocked")) setTimeout(() => { const i = $("lockCode"); if (i) i.focus(); }, 300);
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const h = await sha("sondad-drop-runner:" + $("lockCode").value.replace(/\D/g, ""));
-    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); } catch {} if (resetOnce()){ location.reload(); return; } document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
+    const typed = $("lockCode").value.replace(/\D/g, ""), h = await sha("sondad-drop-runner:" + typed);
+    if (h === ACCESS_HASH){ try { localStorage.setItem(ACCESS_KEY, h); localStorage.setItem(CODE_KEY, typed); } catch {} if (resetOnce()){ location.reload(); return; } document.body.classList.add("unlocked"); $("lockErr").hidden = true; }
     else { $("lockErr").hidden = false; $("lockCode").select(); }
   });
   const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -911,7 +936,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     $("weekSheet").hidden = t !== "week"; $("hoursSheet").hidden = t !== "shift";
     if (t === "week") openWeek();
     if (t === "shift"){ openHours(); renderShift(); }
-    if (t === "set"){ fillSettings(); $("sVanCheck").checked = vanOn(); }
+    if (t === "set"){ fillSettings(); showCode(); $("sVanCheck").checked = vanOn(); }
     if (t === "run") render();
     window.scrollTo(0, 0);
   }
@@ -998,7 +1023,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
     try {
       if ("Notification" in window && Notification.permission === "granted"){
         const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
-        const opts = { body, tag: "fdr-break", renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: "icons/sondad-192.png", badge: "icons/sondad-192.png" };
+        const opts = { body, tag: "fdr-break", renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: "icons/sondad2-192.png", badge: "icons/sondad2-192.png" };
         if (reg) await reg.showNotification("Break over", opts); else new Notification("Break over", opts);
       }
     } catch (e){ console.error(e); }
