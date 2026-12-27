@@ -6,7 +6,7 @@ window.FDR_CONFIG = {
   googleKey: "",
 
   // Depot postcode every run starts from (drivers can still change it in Settings).
-  depot: "",
+  depot: "BD1 5HZ",
 
   // Where the end-of-day report is emailed (drivers can change it on their phone).
   email: "",

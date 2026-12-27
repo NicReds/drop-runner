@@ -339,7 +339,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v30</span>
+    <span class="ver" id="appVer" title="App version">v31</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -709,7 +709,8 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal{display:none}
       }).catch(() => { llBusy = false; });
   }
   const defSet = { email: CFG.email || "", depot: CFG.depot ? normPc(CFG.depot) : "", stopMins: Number(CFG.stopMins) >= 0 && CFG.stopMins !== "" && CFG.stopMins != null ? Number(CFG.stopMins) : 10, factor:1.3, back:true, odoA:"", odoB:"" };
-  const S = () => (state.settings = { ...defSet, ...(state.settings||{}) });
+  // the old firm's base (BD4 9SN) saved on a phone is swapped for the current built-in base
+  const S = () => { const s = (state.settings = { ...defSet, ...(state.settings||{}) }); if (s.depot === "BD4 9SN" && defSet.depot && defSet.depot !== "BD4 9SN") s.depot = defSet.depot; return s; };
   function locate(pc){
     if (!PCDB || !pc) return null;
     const m = cleanPc(pc).match(/^([A-Z]{1,2}\d[A-Z\d]?) (\d)[A-Z]{2}$/); if (!m) return null;
