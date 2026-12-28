@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=36">
+<link rel="manifest" href="manifest.webmanifest?v=37">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -395,7 +395,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v36</span>
+    <span class="ver" id="appVer" title="App version">v37</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -536,6 +536,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       <div class="field"><label class="label" for="xDate">Date</label><input id="xDate" type="date"></div></div>
     <div id="xDupW" class="hint" style="color:var(--warn)" hidden></div>
     <div class="field"><span class="label">What was it for?</span><div id="xTypes" class="reasons"></div></div>
+    <div class="field"><span class="label">Paid with</span><div id="xPaid" class="reasons"></div></div>
     <div class="pair" style="grid-template-columns:1fr 110px"><div class="field"><label class="label" for="xShop">Where</label><input id="xShop" autocomplete="off"></div>
       <div class="field"><label class="label" for="xVat">VAT (£)</label><input id="xVat" inputmode="decimal" class="num" autocomplete="off" placeholder="If shown"></div></div>
     <div class="field"><label class="label" for="xNote">Note</label><input id="xNote" autocomplete="off" placeholder="Optional"></div>
@@ -1070,7 +1071,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       const st = JSON.parse(d[LS] || "null"); if (!st || !Array.isArray(st.stops)) throw 0;
       const n = Object.keys(JSON.parse(d[LS + ".days"] || "{}")).length;
       const ex = j.exp && Array.isArray(j.exp.trips) && Array.isArray(j.exp.receipts) ? j.exp : null, idOk = v => /^[a-z0-9]+$/i.test(String(v));
-      if (ex && !(ex.trips.every(t => idOk(t.id) && (t.money || []).every(m => idOk(m.id) && Number.isFinite(m.p))) && ex.receipts.every(r => idOk(r.id) && Number.isFinite(r.total) && /^\d{4}-\d\d-\d\d$/.test(r.date) && Array.isArray(r.pages) && r.pages.every(g => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]*$/.test(g.src))))) throw 0;
+      if (ex && !(ex.trips.every(t => idOk(t.id) && (t.money || []).every(m => idOk(m.id) && Number.isFinite(m.p) && (m.cash == null || Number.isFinite(m.cash)))) && ex.receipts.every(r => idOk(r.id) && Number.isFinite(r.total) && /^\d{4}-\d\d-\d\d$/.test(r.date) && Array.isArray(r.pages) && r.pages.every(g => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]*$/.test(g.src))))) throw 0;
       bkData = d; bkExp = ex;
       $("bkAsk").innerHTML = '<div>Backup from <b>'+esc(new Date(+j.made || 0).toLocaleString("en-GB", { dateStyle:"medium", timeStyle:"short" }))+'</b> with '+n+' day'+(n === 1 ? '' : 's')+' of history'+(ex ? ' and '+ex.receipts.length+' receipt'+(ex.receipts.length === 1 ? '' : 's') : '')+'. Restoring it <b>replaces</b> the runs, hours'+(ex ? ', expenses' : '')+' and settings on this phone.</div><div class="acts"><button type="button" class="btn small primary" id="bkYes">Restore it</button><button type="button" class="btn small" id="bkNo">Cancel</button></div>';
       $("bkAsk").hidden = false;
@@ -2948,7 +2949,11 @@ ${t.slice(0, 6000)}`;
   const xPut = (s, v) => xDo(s, "readwrite", o => o.put(v)), xDel = (s, id) => xDo(s, "readwrite", o => o.delete(id)), xAll = s => xDo(s, "readonly", o => o.getAll());
   const trip = () => trips[tripAt];
   const recsOf = t => recs.filter(r => r.trip === t.id).sort((a, b) => a.date.localeCompare(b.date) || a.added - b.added);
-  const sentOf = t => (t.money || []).reduce((n, m) => n + m.p, 0), spentOf = t => recsOf(t).reduce((n, r) => n + r.total, 0);
+  const sentOf = t => (t.money || []).reduce((n, m) => n + m.p, 0), sumOf = l => l.reduce((n, r) => n + r.total, 0);
+  // fuel card receipts are Sondad's own spending, so they're listed but never come off the driver's money
+  const spentOf = t => sumOf(recsOf(t).filter(r => r.pay !== "card")), cardOf = t => sumOf(recsOf(t).filter(r => r.pay === "card"));
+  const cashSent = t => (t.money || []).reduce((n, m) => n + (m.cash || 0), 0), cashSpent = t => sumOf(recsOf(t).filter(r => r.pay === "cash")), cashLeft = t => cashSent(t) - cashSpent(t);
+  const PAY = [["", "Account"], ["cash", "Cash"], ["card", "Sondad fuel card"]], payName = r => (PAY.find(a => a[0] === (r.pay || "")) || PAY[0])[1];
   async function loadExp(){
     trips = (await xAll("trips")).sort((a, b) => a.made - b.made); recs = await xAll("receipts");
     if (!trips.length || trips[trips.length - 1].closed){ const t = { id: xid("t"), made: Date.now(), money: [] }; await xPut("trips", t); trips.push(t); }
@@ -2961,20 +2966,23 @@ ${t.slice(0, 6000)}`;
   async function renderExp(){
     await xReady; const box = $("expBox"), t = trip();
     if (!t){ box.innerHTML = '<section class="totals"><div class="err">The phone wouldn\'t open its storage, so expenses can\'t be saved. Close the app and open it again.</div></section>'; return; }
-    const list = recsOf(t), sent = sentOf(t), spent = spentOf(t), left = sent - spent, last = tripAt === trips.length - 1;
-    const by = XT.map(k => [k, list.filter(r => r.type === k).reduce((n, r) => n + r.total, 0)]).filter(x => x[1]);
+    const list = recsOf(t), sent = sentOf(t), spent = spentOf(t), left = sent - spent, card = cardOf(t), last = tripAt === trips.length - 1;
+    const me_ = (t.money || []).find(m => m.id === moneyOpen);
+    const by = XT.map(k => [k, sumOf(list.filter(r => r.type === k && r.pay !== "card"))]).filter(x => x[1]);
     box.innerHTML = '<section class="totals">'
       + (trips.length > 1 ? '<div class="wknav"><button type="button" class="btn small" data-x="prev" aria-label="Earlier expenses"'+(tripAt ? '' : ' disabled')+'>‹</button><b>'+esc(last ? "Current" : "Finished")+'</b><button type="button" class="btn small" data-x="next" aria-label="Later expenses"'+(last ? ' disabled' : '')+'>›</button></div>' : '')
       + '<div class="hint">'+esc(tripDates(t))+'</div>'
       + '<div class="xleft"><span>'+(left < 0 ? 'You\'re owed' : 'Left to spend')+'</span><b class="'+(left < 0 ? 'neg' : 'pos')+'">'+gbp(Math.abs(left))+'</b></div>'
       + '<div class="srow"><span>Sent to you <b class="num">'+gbp(sent)+'</b></span><span>Spent <b class="num">'+gbp(spent)+'</b></span></div>'
+      + (cashSent(t) || cashSpent(t) ? '<div class="srow"><span>Account left <b class="num '+(left - cashLeft(t) < 0 ? 'neg' : '')+'">'+gbp(left - cashLeft(t))+'</b></span><span>Cash left <b class="num '+(cashLeft(t) < 0 ? 'neg' : '')+'">'+gbp(cashLeft(t))+'</b></span></div>' : '')
       + (by.length ? '<div class="hint">'+by.map(([k, v]) => esc(k)+' '+gbp(v)).join(' · ')+'</div>' : '')
-      + (t.money || []).map(m => '<div class="xrow"><span>'+esc(fmtDay(m.date))+' · '+esc(m.note || "Money sent")+'</span><span><b class="num pos">+'+gbp(m.p)+'</b> '+(t.closed ? '' : '<button type="button" class="linkbtn" data-x="money-del" data-id="'+m.id+'">Remove</button>')+'</span></div>').join("")
-      + (t.closed ? '' : moneyOpen ? '<div class="skipbox"><div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label class="label" for="xmAmt">Amount sent (£)</label><input id="xmAmt" inputmode="decimal" class="num" placeholder="0.00"></div><div class="field"><label class="label" for="xmDate">Date</label><input id="xmDate" type="date" value="'+todayKey()+'"></div></div><div id="xmErr" class="err" hidden></div><div class="acts" style="display:flex;gap:8px"><button type="button" class="btn small primary" data-x="money-save">Save</button><button type="button" class="btn small" data-x="money-no">Cancel</button></div></div>'
+      + (card ? '<div class="srow"><span>On the Sondad fuel card <b class="num">'+gbp(card)+'</b></span></div><div class="hint">Not taken from your money.</div>' : '')
+      + (t.money || []).map(m => '<div class="xrow"><span>'+esc(fmtDay(m.date))+' · '+esc(m.note || "Money sent")+(m.cash ? ' <span class="hint">('+gbp(m.cash)+' cash)</span>' : '')+'</span><span><b class="num pos">+'+gbp(m.p)+'</b> '+(t.closed ? '' : '<button type="button" class="linkbtn" data-x="money-edit" data-id="'+m.id+'">Edit</button> <button type="button" class="linkbtn" data-x="money-del" data-id="'+m.id+'">Remove</button>')+'</span></div>').join("")
+      + (t.closed ? '' : moneyOpen ? '<div class="skipbox"><div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label class="label" for="xmAmt">Amount sent (£)</label><input id="xmAmt" inputmode="decimal" class="num" placeholder="0.00" value="'+(me_ ? (me_.p / 100).toFixed(2) : '')+'"></div><div class="field"><label class="label" for="xmCash">How much is cash (£)</label><input id="xmCash" inputmode="decimal" class="num" placeholder="None" value="'+(me_ && me_.cash ? (me_.cash / 100).toFixed(2) : '')+'"></div><div class="field"><label class="label" for="xmDate">Date</label><input id="xmDate" type="date" value="'+(me_ ? me_.date : todayKey())+'"></div></div><div id="xmErr" class="err" hidden></div><div class="acts" style="display:flex;gap:8px"><button type="button" class="btn small primary" data-x="money-save">Save</button><button type="button" class="btn small" data-x="money-no">Cancel</button></div></div>'
         : '<button type="button" class="linkbtn" style="align-self:flex-start" data-x="money">+ Add money sent to you</button>')
       + '</section>'
       + (t.closed ? '' : '<div class="xadd"><button type="button" class="btn primary" data-x="scan">Scan receipt</button><button type="button" class="btn" data-x="file">Photo or PDF</button><button type="button" class="btn" data-x="mail">Email / type</button></div>')
-      + (list.length ? '<ol class="list">'+list.map(r => '<li class="stop xrec" data-x="open" data-id="'+r.id+'"><div class="row" style="align-items:center">'+(r.pages.length ? '<img src="'+r.pages[0].src+'" alt="">' : '<span class="xnopic">No picture</span>')+'<div class="info"><div class="name">'+esc(r.shop || r.type)+'</div><div class="addr">'+esc(fmtDay(r.date))+' · '+esc(r.type)+(r.pages.length > 1 ? ' · '+r.pages.length+' pages' : '')+'</div>'+(r.note ? '<div class="addr">'+esc(r.note)+'</div>' : '')+'</div><b class="num xamt">'+gbp(r.total)+'</b></div></li>').join("")+'</ol>'
+      + (list.length ? '<ol class="list">'+list.map(r => '<li class="stop xrec" data-x="open" data-id="'+r.id+'"><div class="row" style="align-items:center">'+(r.pages.length ? '<img src="'+r.pages[0].src+'" alt="">' : '<span class="xnopic">No picture</span>')+'<div class="info"><div class="name">'+esc(r.shop || r.type)+'</div><div class="addr">'+esc(fmtDay(r.date))+' · '+esc(r.type)+(r.pay === "card" ? ' · Fuel card' : r.pay === "cash" ? ' · Cash' : '')+(r.pages.length > 1 ? ' · '+r.pages.length+' pages' : '')+'</div>'+(r.note ? '<div class="addr">'+esc(r.note)+'</div>' : '')+'</div><b class="num xamt">'+gbp(r.total)+'</b></div></li>').join("")+'</ol>'
         : '<div class="empty"><b>No receipts yet</b><div class="hint">Scan each one as you get it. For a hotel PDF or email, use the other two buttons, or open it on the phone and tap Share, then Drop Runner.</div></div>')
       + (list.length || sent ? '<section class="totals"><button type="button" class="btn primary" data-x="send">Send expenses report</button><div style="display:flex;gap:8px"><button type="button" class="btn small grow" data-x="pdf">PDF</button><button type="button" class="btn small grow" data-x="csv">Spreadsheet</button></div>'
         + (t.closed ? '<button type="button" class="linkbtn" data-x="reopen">'+(last || trips[tripAt + 1] ? 'Reopen these expenses' : '')+'</button>' : closeAsk ? '<div class="confirm" style="width:100%">Finish these expenses and start fresh?'+(left > 0 ? ' The '+gbp(left)+' left will carry into the new one.' : left < 0 ? ' You\'re still owed '+gbp(-left)+', so send the report first.' : '')+'<button type="button" class="btn small primary" data-x="close-yes">Finish</button><button type="button" class="btn small" data-x="close-no">Not yet</button></div>' : '<button type="button" class="linkbtn" data-x="close">Finish and start a new one</button>')+'</section>' : '');
@@ -3000,7 +3008,8 @@ ${t.slice(0, 6000)}`;
     const all = lines.join(" "), brand = XBRANDS.find(([n]) => new RegExp("(^|[^a-z])" + n.replace(/[.']/g, ".?") + "([^a-z]|$)", n.length < 4 ? "" : "i").test(all));
     const type = /\b(litres?|unleaded|diesel|adblue|pump\s*\d)\b/i.test(all) ? "Fuel" : /\b(check[\s-]?in|check[\s-]?out|nights?|room\s*(no|rate|type|only)?|accommodation|reservation|booking ref)\b/i.test(all) && (!brand || brand[1] === "Hotel" || !brand[1]) ? "Hotel" : brand && brand[1] ? brand[1] : /\b(parking|car park|toll)\b/i.test(all) ? "Parking / tolls" : /\b(burger|coffee|tea|latte|sandwich|meal|breakfast|dinner|lunch|chips|pizza|chicken|table|restaurant|cafe)\b/i.test(all) ? "Food" : /\bhotel\b/i.test(all) ? "Hotel" : "";
     const shop = brand ? brand[0] : (lines.slice(0, 6).find(l => (l.match(/[A-Za-z]/g) || []).length >= 4 && l.length < 45 && !/receipt|invoice|vat|tel|phone|welcome|www|http|@|thank|date|copy|\d{4,}/i.test(l)) || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, "");
-    return { total, vat, date: xDate(lines.join("\n")), shop, type, sure: w >= 4 };
+    const cash = lines.some(l => /^\W*cash\b(?!\s*-?\s*back)/i.test(l) && money(l).length) && lines.some(l => /^\W*change\b/i.test(l));
+    return { total, vat, cash, date: xDate(lines.join("\n")), shop, type, sure: w >= 4 };
   }
   // Find the paper in a picture and cut it out straight. Returns null when the edges aren't clear, so the picture is kept as it is.
   function cutPaper(src){
@@ -3067,6 +3076,7 @@ ${t.slice(0, 6000)}`;
   }
   function xPics(){
     $("xTypes").innerHTML = XT.map(t => '<button type="button" class="reason" data-x="type" data-t="'+esc(t)+'" aria-pressed="'+(xr.type === t)+'">'+esc(t)+'</button>').join("");
+    $("xPaid").innerHTML = PAY.map(([v, l]) => '<button type="button" class="reason" data-x="paid" data-v="'+v+'" aria-pressed="'+((xr.pay || "") === v)+'">'+l+'</button>').join("");
     $("xPages").innerHTML = xr.pages.map((p, i) => '<figure><img src="'+p.src+'" alt="Page '+(i + 1)+'"><figcaption>'+(p.whole ? '<button type="button" class="linkbtn" data-x="swap" data-i="'+i+'">'+(p.cut ? 'Show whole picture' : 'Cut out receipt')+'</button>' : '')+'<button type="button" class="linkbtn" data-x="page-del" data-i="'+i+'">Remove</button></figcaption></figure>').join("");
     $("xPages").hidden = !xr.pages.length;
   }
@@ -3075,7 +3085,7 @@ ${t.slice(0, 6000)}`;
     $("xTitle").textContent = isNew ? "Check the receipt" : "Edit receipt"; $("xErr").hidden = $("xBusy").hidden = true; $("xDelBtn").hidden = isNew; $("xDelAsk").hidden = true;
     $("xMailBox").hidden = true; $("xReadHint").hidden = true; $("expSheet").hidden = false; $("expSheet").querySelector(".panel").scrollTop = 0; xDup();
   }
-  const xBlank = () => ({ id: xid("r"), trip: trip().id, date: "", type: "", shop: "", total: 0, vat: 0, note: "", pages: [], added: Date.now() });
+  const xBlank = () => ({ id: xid("r"), trip: trip().id, date: "", type: "", shop: "", total: 0, vat: 0, note: "", pay: "", pages: [], added: Date.now() });
   const xBusy = t => { $("xBusy").hidden = !t; $("xBusyT").textContent = t || ""; $("xSaveBtn").disabled = !!t; };
   function xDup(){ const p = toPence($("xTotal").value), d = $("xDate").value, o = xr && recs.find(r => r.id !== xr.id && r.total === p && r.date === d); $("xDupW").hidden = !o; if (o) $("xDupW").textContent = "You already have a receipt for " + gbp(p) + " on that day (" + (o.shop || o.type) + "). Is this the same one?"; }
   function xSuggest(text, first){
@@ -3084,7 +3094,7 @@ ${t.slice(0, 6000)}`;
     if ((first || !$("xVat").value) && r.vat) $("xVat").value = (r.vat / 100).toFixed(2);
     if (first && r.date) $("xDate").value = r.date;
     if (!$("xShop").value && r.shop) $("xShop").value = r.shop;
-    if (!xr.type && r.type) xr.type = r.type;
+    if (!xr.type && r.type) xr.type = r.type; if (first && r.cash) xr.pay = "cash";
     const h = $("xReadHint"); h.hidden = false; h.textContent = !r.total && !$("xTotal").value ? "Couldn't read an amount. Type it in from the receipt." : r.sure ? "Read from the receipt. Check the total and date before you save." : "Not sure about the total. Check it against the receipt.";
     xPics(); xDup();
   }
@@ -3137,23 +3147,24 @@ ${t.slice(0, 6000)}`;
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", compress: true }), t = trip(), list = recsOf(t), W = 210, M = 14, ink = [25,29,35], mute = [110,118,130], rule = [220,224,230], clar = [140,29,63];
     const pd = v => gbp(v).replace("−", "-"), day = k => dateOf(k).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     const top = title => { doc.setFillColor(...ink); doc.rect(0, 0, W, 28, "F"); doc.setFillColor(255,182,39); doc.rect(0, 28, W, 1.2, "F"); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(255,182,39); doc.text("SONDAD DROP RUNNER", M, 10.5, { charSpace: 0.9 }); doc.setTextColor(255,255,255); doc.setFontSize(17); doc.text(title, M, 20.5); doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(S().driver || "", W - M, 20.5, { align: "right" }); };
-    top("Expenses report"); const sent = sentOf(t), spent = spentOf(t), left = sent - spent; let y = 38;
-    const boxes = [["Money sent", pd(sent)], ["Spent", pd(spent)], [left < 0 ? "Owed to driver" : "Left over", pd(Math.abs(left))], ["VAT on receipts", pd(list.reduce((n, r) => n + (r.vat || 0), 0))]], bw = (W - 2 * M - 12) / 4;
+    top("Expenses report"); const sent = sentOf(t), spent = spentOf(t), left = sent - spent, card = cardOf(t); let y = 38;
+    const boxes = [["Money sent", pd(sent)], [card ? "Spent by driver" : "Spent", pd(spent)], ...(card ? [["On fuel card", pd(card)]] : []), [left < 0 ? "Owed to driver" : "Left over", pd(Math.abs(left))], ["VAT on receipts", pd(list.reduce((n, r) => n + (r.vat || 0), 0))]], bw = (W - 2 * M - 4 * (boxes.length - 1)) / boxes.length;
     boxes.forEach(([a, b], i) => { const x = M + i * (bw + 4); doc.setDrawColor(...rule); doc.setFillColor(246,248,251); doc.roundedRect(x, y, bw, 19, 2, 2, "FD"); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...mute); doc.text(a.toUpperCase(), x + 3, y + 5.5); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...clar); doc.text(b, x + 3, y + 14); }); y += 27;
     const by = XT.map(k => [k, list.filter(r => r.type === k)]).filter(a => a[1].length); doc.setFontSize(9.5);
     by.forEach(([k, l]) => { doc.setFont("helvetica","normal"); doc.setTextColor(...ink); doc.text(k + " (" + l.length + ")", M, y); doc.setFont("helvetica","bold"); doc.text(pd(l.reduce((n, r) => n + r.total, 0)), M + 72, y, { align: "right" }); y += 5.5; }); y += 4;
     const cols = [["No.", 10], ["Date", 25], ["Where", 50], ["For", 28], ["Note", 33], ["VAT", 17], ["Total", 19]], num = i => i > 4;
     const head = () => { doc.setFillColor(...ink); doc.rect(M, y, W - 2 * M, 7.5, "F"); doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(255,255,255); let x = M + 2; cols.forEach(([c, w], i) => { doc.text(c, num(i) ? x + w - 4 : x, y + 5, num(i) ? { align: "right" } : {}); x += w; }); y += 7.5; };
     const row = (r, bold) => { doc.setFontSize(8.5); const cells = r.map((c, i) => doc.splitTextToSize(String(c), cols[i][1] - 3)), hh = Math.max(...cells.map(c => c.length)) * 3.9 + 3.6; if (y + hh > 278){ doc.addPage(); top("Expenses report"); y = 36; head(); doc.setFontSize(8.5); } let x = M + 2; cells.forEach((c, i) => { doc.setFont("helvetica", bold || i === 6 ? "bold" : "normal"); doc.setTextColor(...ink); doc.text(c, num(i) ? x + cols[i][1] - 4 : x, y + 4.6, num(i) ? { align: "right" } : {}); x += cols[i][1]; }); doc.setDrawColor(...rule); doc.line(M, y + hh, W - M, y + hh); y += hh; };
-    head(); list.forEach((r, i) => row([i + 1, day(r.date), r.shop || "-", r.type, r.note || "", r.vat ? pd(r.vat) : "-", pd(r.total)])); row(["", "", "Total", "", "", pd(list.reduce((n, r) => n + (r.vat || 0), 0)), pd(spent)], true);
-    if ((t.money || []).length){ y += 8; if (y > 262){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text("Money sent", M, y); y += 5.5; doc.setFontSize(9); t.money.forEach(m => { if (y > 280){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","normal"); doc.text(day(m.date) + "   " + (m.note || "Money sent"), M, y); doc.text(pd(m.p), M + 100, y, { align: "right" }); y += 5; }); }
-    list.forEach((r, i) => { if (!r.pages.length) return; r.pages.forEach((p, n) => { doc.addPage(); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...ink); doc.text("Receipt " + (i + 1) + ": " + (r.shop || r.type).slice(0, 50), M, 12); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...mute); doc.text(day(r.date) + "  ·  " + r.type + "  ·  " + pd(r.total) + (r.pages.length > 1 ? "  ·  page " + (n + 1) + " of " + r.pages.length : ""), M, 17.5); const k = Math.min((W - 2 * M) / p.w, 258 / p.h, 0.2), w = p.w * k, hh = p.h * k; doc.addImage(p.src, "JPEG", (W - w) / 2, 23, w, hh); }); });
+    head(); list.forEach((r, i) => row([i + 1, day(r.date), r.shop || "-", r.type + (r.pay === "card" ? " (fuel card)" : r.pay === "cash" ? " (cash)" : ""), r.note || "", r.vat ? pd(r.vat) : "-", pd(r.total)])); row(["", "", "Total", "", "", pd(list.reduce((n, r) => n + (r.vat || 0), 0)), pd(spent + card)], true); if (card){ row(["", "", "Paid on Sondad fuel card", "", "", "", pd(card)]); row(["", "", "Paid by driver", "", "", "", pd(spent)], true); }
+    if (cashSent(t) || cashSpent(t)){ y += 7; if (y > 268){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFontSize(9); doc.setTextColor(...ink); [["Account", sent - cashSent(t), spent - cashSpent(t)], ["Cash", cashSent(t), cashSpent(t)]].forEach(([n, a, b]) => { doc.setFont("helvetica","bold"); doc.text(n, M, y); doc.setFont("helvetica","normal"); doc.text("Sent " + pd(a) + "     Spent " + pd(b) + "     Left " + pd(a - b), M + 24, y); y += 5; }); }
+    if ((t.money || []).length){ y += 8; if (y > 262){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text("Money sent", M, y); y += 5.5; doc.setFontSize(9); t.money.forEach(m => { if (y > 280){ doc.addPage(); top("Expenses report"); y = 38; } doc.setFont("helvetica","normal"); doc.text(day(m.date) + "   " + (m.note || "Money sent") + (m.cash ? " (" + pd(m.cash) + " of it cash)" : ""), M, y); doc.text(pd(m.p), M + 100, y, { align: "right" }); y += 5; }); }
+    list.forEach((r, i) => { if (!r.pages.length) return; r.pages.forEach((p, n) => { doc.addPage(); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...ink); doc.text("Receipt " + (i + 1) + ": " + (r.shop || r.type).slice(0, 50), M, 12); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...mute); doc.text(day(r.date) + "  ·  " + r.type + (r.pay === "card" ? " (Sondad fuel card)" : r.pay === "cash" ? " (cash)" : "") + "  ·  " + pd(r.total) + (r.pages.length > 1 ? "  ·  page " + (n + 1) + " of " + r.pages.length : ""), M, 17.5); const k = Math.min((W - 2 * M) / p.w, 258 / p.h, 0.2), w = p.w * k, hh = p.h * k; doc.addImage(p.src, "JPEG", (W - w) / 2, 23, w, hh); }); });
     const noPic = list.map((r, i) => r.pages.length ? 0 : i + 1).filter(Boolean), N = doc.getNumberOfPages(); for (let i = 1; i <= N; i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...mute); doc.text((i === 1 && noPic.length ? "No picture for receipt " + noPic.join(", ") + ".  " : "") + "Made " + new Date().toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) + ".", M, 290); doc.text("Page " + i + " of " + N, W - M, 290, { align: "right" }); }
     return { blob: doc.output("blob"), name: xName(t) + ".pdf" };
   }
   function buildExpCsv(){
     const t = trip(), q = v => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v) && !/^-?[\d.]+$/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, m = p => (p / 100).toFixed(2), list = recsOf(t);
-    const rows = [["No.", "Date", "Where", "For", "Note", "VAT", "Total"], ...list.map((r, i) => [i + 1, r.date, r.shop, r.type, r.note, r.vat ? m(r.vat) : "", m(r.total)]), [], ["", "", "", "", "Spent", "", m(spentOf(t))], ["", "", "", "", "Money sent", "", m(sentOf(t))], ["", "", "", "", "Left over", "", m(sentOf(t) - spentOf(t))]];
+    const rows = [["No.", "Date", "Where", "For", "Paid with", "Note", "VAT", "Total"], ...list.map((r, i) => [i + 1, r.date, r.shop, r.type, payName(r), r.note, r.vat ? m(r.vat) : "", m(r.total)]), [], ["", "", "", "", "", "Spent by driver", "", m(spentOf(t))], ["", "", "", "", "", "On Sondad fuel card", "", m(cardOf(t))], ["", "", "", "", "", "Money sent", "", m(sentOf(t))], ["", "", "", "", "", "Left over", "", m(sentOf(t) - spentOf(t))], ...(cashSent(t) || cashSpent(t) ? [["", "", "", "", "", "Cash left", "", m(cashLeft(t))], ["", "", "", "", "", "Account left", "", m(sentOf(t) - spentOf(t) - cashLeft(t))]] : [])];
     return { blob: new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }), name: xName(t) + ".csv" };
   }
   async function sendExp(){
@@ -3167,15 +3178,18 @@ ${t.slice(0, 6000)}`;
       case "prev": if (tripAt) tripAt--; moneyOpen = closeAsk = false; return renderExp();
       case "next": if (tripAt < trips.length - 1) tripAt++; moneyOpen = closeAsk = false; return renderExp();
       case "money": moneyOpen = true; await renderExp(); $("xmAmt").focus(); return;
+      case "money-edit": moneyOpen = b.dataset.id; await renderExp(); $("xmCash").focus(); return;
       case "money-no": moneyOpen = false; return renderExp();
-      case "money-save": { const p = toPence($("xmAmt").value); if (!p || !$("xmDate").value){ $("xmErr").textContent = "Enter the amount, for example 300."; $("xmErr").hidden = false; return; } t.money = (t.money || []).concat([{ id: xid("m"), p, date: $("xmDate").value }]); await xPut("trips", t); moneyOpen = false; return renderExp(); }
-      case "money-del": t.money = t.money.filter(m => m.id !== b.dataset.id); await xPut("trips", t); return renderExp();
+      case "money-save": { const bad = m => { $("xmErr").textContent = m; $("xmErr").hidden = false; }, p = toPence($("xmAmt").value), cash = $("xmCash").value.trim() ? toPence($("xmCash").value) : 0, date = $("xmDate").value; if (!p || !date) return bad("Enter the amount, for example 300."); if (cash == null) return bad("Cash should be an amount like 200, or left empty."); if (cash > p) return bad("The cash can't be more than the amount sent.");
+        const old = (t.money || []).find(m => m.id === moneyOpen); if (old) Object.assign(old, { p, cash, date }); else t.money = (t.money || []).concat([{ id: xid("m"), p, cash, date }]); await xPut("trips", t); moneyOpen = false; return renderExp(); }
+      case "money-del": moneyOpen = false; t.money = t.money.filter(m => m.id !== b.dataset.id); await xPut("trips", t); return renderExp();
       case "scan": return openCam("receipt");
       case "file": return $("expIn").click();
       case "mail": xSheet(xBlank(), true); $("xMailBox").hidden = false; return;
       case "mail-read": { const v = $("xMail").value.trim(); if (!v) return; $("xMailBox").hidden = true; $("xMail").value = ""; return xText(v); }
       case "open": { const r = recs.find(o => o.id === b.dataset.id); if (r) xSheet(r, false); return; }
       case "type": xr.type = b.dataset.t; $("xErr").hidden = true; return xPics();
+      case "paid": xr.pay = b.dataset.v; return xPics();
       case "swap": { const p = xr.pages[+b.dataset.i], o = p.other; if (o) xr.pages[+b.dataset.i] = { ...o, whole: true, cut: !p.cut, other: { src: p.src, w: p.w, h: p.h } }; return xPics(); }
       case "page-del": xr.pages.splice(+b.dataset.i, 1); return xPics();
       case "page-scan": return openCam("receipt");
@@ -3190,7 +3204,7 @@ ${t.slice(0, 6000)}`;
       case "csv": { const r = buildExpCsv(); return saveBlobFile(r.blob, r.name, "Spreadsheet saved to your downloads."); }
       case "close": closeAsk = true; return renderExp();
       case "close-no": closeAsk = false; return renderExp();
-      case "close-yes": { const left = sentOf(t) - spentOf(t); t.closed = Date.now(); const n = { id: xid("t"), made: Date.now(), money: left > 0 ? [{ id: xid("m"), p: left, date: todayKey(), note: "Left from last time" }] : [] }; await xPut("trips", t); await xPut("trips", n); trips.push(n); tripAt = trips.length - 1; closeAsk = false; await renderExp(); return say("Finished. The old ones are still here under ‹."); }
+      case "close-yes": { const left = sentOf(t) - spentOf(t); t.closed = Date.now(); const n = { id: xid("t"), made: Date.now(), money: left > 0 ? [{ id: xid("m"), p: left, cash: Math.max(0, Math.min(left, cashLeft(t))), date: todayKey(), note: "Left from last time" }] : [] }; await xPut("trips", t); await xPut("trips", n); trips.push(n); tripAt = trips.length - 1; closeAsk = false; await renderExp(); return say("Finished. The old ones are still here under ‹."); }
       case "reopen": delete t.closed; await xPut("trips", t); return renderExp();
       case "shape": camShape(b.dataset.s); return;
     }
