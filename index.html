@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=37">
+<link rel="manifest" href="manifest.webmanifest?v=38">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -395,7 +395,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v37</span>
+    <span class="ver" id="appVer" title="App version">v38</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -643,6 +643,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     <h2 id="sheetTitle">Check the drop</h2>
     <img id="thumb" class="thumb" alt="Photo of the delivery note" hidden>
     <div id="thumbNote" class="hint" style="margin-top:-8px" hidden>This is the whole picture the app reads.</div>
+    <div class="field"><span class="label">What is it?</span><div class="reasons" id="fKind"><button type="button" class="reason" data-kind="">Delivery</button><button type="button" class="reason" data-kind="collect">Collection</button></div></div>
     <div id="reading" class="reading" hidden><span class="spin"></span><span id="readingText">Reading the delivery note…</span></div>
     <div id="formErr" class="err" hidden></div>
     <div class="pair">
@@ -654,7 +655,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       <div class="field"><label class="label" for="fPc">Postcode</label><input id="fPc" autocomplete="off" style="text-transform:uppercase"></div>
       <div class="field"><label class="label" for="fPhone">Phone</label><input id="fPhone" inputmode="tel" autocomplete="off"></div>
     </div>
-    <div class="field"><label class="label" for="fNote">Delivery notes</label><input id="fNote" autocomplete="off" placeholder="e.g. Goods in at rear, ring bell"></div>
+    <div class="field"><label class="label" for="fNote" id="fNoteL">Delivery notes</label><input id="fNote" autocomplete="off" placeholder="e.g. Goods in at rear, ring bell"></div>
     <div id="ocrLines" hidden style="display:flex;flex-direction:column;gap:8px">
       <div id="pcChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div>
       <details><summary class="hint" style="cursor:pointer">Show everything read from the note</summary><pre id="rawText" style="white-space:pre-wrap;font-size:12px;color:var(--muted);background:var(--surface-2);padding:10px;border-radius:8px;max-height:200px;overflow:auto;margin:6px 0 0"></pre></details>
@@ -773,6 +774,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
   const routeOrder = () => { const a = sorted(); return a.filter(s => s.done || !s.skipped).concat(a.filter(s => !s.done && s.skipped).sort((x, y) => (x.skipAt||0) - (y.skipAt||0))); };
   const nextStop = () => routeOrder().find(s => !s.done);
   const delivered = s => s.done && !s.failed;
+  // a stop is a delivery unless it's marked as a collection
+  const isCol = s => s.kind === "collect", didW = s => isCol(s) ? "Collected" : "Delivered", notW = s => isCol(s) ? "Not collected" : "Not delivered", cantW = s => isCol(s) ? "Can't collect" : "Can't deliver";
+  const lc1 = t => t[0].toLowerCase() + t.slice(1), sumW = l => l.some(isCol) ? "done" : "delivered", failW = l => l.some(isCol) ? "not possible" : "can't deliver";
   const destOf = s => [s.name, s.address, s.postcode].filter(Boolean).join(", ") + ", UK";
   function dirUrl(s){
     const d = encodeURIComponent(destOf(s));
@@ -1007,7 +1011,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     $("finishLink").hidden = !!state.finishedAt || !all.length;
     if (finishAsk && !state.finishedAt){
       const open = all.filter(s => !s.done).length;
-      $("tWarn").innerHTML = '<div class="confirm" style="width:100%">'+open+' drop'+(open>1?'s':'')+' not delivered. Finish the day anyway? They\'ll show as not delivered on the report.<button class="btn small danger" data-act="finish">Finish day</button><button class="btn small" data-act="finish-no">Keep going</button></div>';
+      $("tWarn").innerHTML = '<div class="confirm" style="width:100%">'+open+' drop'+(open>1?'s':'')+' not done yet. Finish the day anyway? They\'ll show as not done on the report.<button class="btn small danger" data-act="finish">Finish day</button><button class="btn small" data-act="finish-no">Keep going</button></div>';
       return;
     }
     $("tWarn").innerHTML = warn.length ? '<span style="color:var(--warn)">'+esc(warn.join(" "))+'</span>' : "";
@@ -1679,8 +1683,8 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       title("Drops · " + longDay(k));
       const st = r.stops.slice().sort((a, b) => (a.drop - b.drop) || (a.added - b.added));
       table([["#",9],["Customer",56],["Address",58],["Postcode",22],["Status",37]], st.map(s => [s.drop, s.name || "Unnamed drop", s.address || "", s.postcode || "",
-        s.failed ? "Can't deliver" + (s.failReason ? ": " + s.failReason : "") : s.done ? "Delivered " + (s.doneAt || "") : s.skipped ? "Skipped" + (s.skipReason ? ": " + s.skipReason : "") : "Not delivered"]),
-        { color: (i, txt) => i === 4 && /^(Can't|Not delivered)/.test(txt) ? red : i === 4 && /^Skipped/.test(txt) ? warnC : null });
+        s.failed ? cantW(s) + (s.failReason ? ": " + s.failReason : "") : s.done ? didW(s) + " " + (s.doneAt || "") : s.skipped ? "Skipped" + (s.skipReason ? ": " + s.skipReason : "") : notW(s)]),
+        { color: (i, txt) => i === 4 && /^(Can't|Not )/.test(txt) ? red : i === 4 && /^Skipped/.test(txt) ? warnC : null });
     });
     // sign-off
     need(22); y += 4; doc.setDrawColor(...mute); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...ink);
@@ -1710,7 +1714,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     const rows = [["Date","Driver","Van","Drop","Customer","Address","Postcode","Phone","Delivery notes","Instructions","Status","Time","Reason"]];
     W.list.forEach(({ k, r }) => { if (!r || !r.stops) return; const set = r.settings || {};
       r.stops.slice().sort((a, b) => (a.drop - b.drop) || (a.added - b.added)).forEach(s => rows.push([k, set.driver || "", set.van || "", s.drop, s.name || "", s.address || "", normPc(pcOf(s)), s.phone || "",
-        1 + ((s.extra && s.extra.length) || 0), s.note || "", s.failed ? "Can't deliver" : s.done ? "Delivered" : s.skipped ? "Skipped" : "Not delivered",
+        1 + ((s.extra && s.extra.length) || 0), s.note || "", s.failed ? cantW(s) : s.done ? didW(s) : s.skipped ? "Skipped" : notW(s),
         s.done ? s.doneAt || "" : s.skipped ? s.skipTime || "" : "", s.failed ? s.failReason || "" : s.skipped ? s.skipReason || "" : ""])); });
     return csvOut(rows, wkName(W) + " drops.csv");
   }
@@ -1824,7 +1828,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
   function render(){
     const all = sorted(), done = all.filter(s=>s.done).length, nxt = nextStop(), failedN = all.filter(s => s.failed).length;
     $("dateLabel").textContent = fmtDay(todayKey());
-    $("countLabel").textContent = (done - failedN)+" of "+all.length+" delivered"+(failedN ? " · "+failedN+" can't deliver" : "");
+    $("countLabel").textContent = (done - failedN)+" of "+all.length+" "+sumW(all)+(failedN ? " · "+failedN+" "+failW(all) : "");
     $("barFill").style.width = all.length ? (100*done/all.length)+"%" : "0%";
     $("empty").hidden = all.length > 0;
     $("clearBtn").hidden = all.length === 0;
@@ -1843,17 +1847,17 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     if (skipFor && (!nxt || skipFor !== nxt.id)) skipFor = null;
     if (nxt && !state.finishedAt){
       nb.hidden = false;
-      nb.innerHTML = '<div class="row"><span class="badge num">'+nxt.drop+'</span><div style="min-width:0"><div class="eyebrow">Next drop</div><h2>'+esc(nxt.name||"Unnamed drop")+'</h2><div class="addr">'+esc(nxt.address)+'</div>'
+      nb.innerHTML = '<div class="row"><span class="badge num">'+nxt.drop+'</span><div style="min-width:0"><div class="eyebrow">'+(isCol(nxt) ? 'Next · Collection' : 'Next drop')+'</div><h2>'+esc(nxt.name||"Unnamed drop")+'</h2><div class="addr">'+esc(nxt.address)+'</div>'
         + (nxt.postcode ? '<span class="pc">'+esc(nxt.postcode)+'</span>' : '')
         + (nxt.note ? '<div class="addr" style="margin-top:6px">⚑ '+esc(nxt.note)+'</div>' : '')
         + (noteCount(nxt) > 1 ? '<div><span class="multi">⚠ '+noteCount(nxt)+' delivery notes for this drop</span>'+(otherNames(nxt).length ? '<div class="multi-list">Also for: '+esc(otherNames(nxt).join(", "))+'</div>' : '')+'</div>' : '')
         + (nxt.skipped ? '<div class="retry">Skipped earlier'+(nxt.skipReason ? ' ('+esc(nxt.skipReason)+')' : '')+' at '+esc(nxt.skipTime||'')+' · trying again</div>' : '')
-        + '</div></div><div class="acts"><a class="btn primary grow" target="_blank" rel="noopener" href="'+esc(dirUrl(nxt))+'">Directions</a><button class="btn ghost-on-sign grow" data-act="done" data-id="'+nxt.id+'">Delivered</button>'
+        + '</div></div><div class="acts"><a class="btn primary grow" target="_blank" rel="noopener" href="'+esc(dirUrl(nxt))+'">Directions</a><button class="btn ghost-on-sign grow" data-act="done" data-id="'+nxt.id+'">'+didW(nxt)+'</button>'
         + (skipFor === nxt.id ? '' : '<button class="btn skip" data-act="skip-open" data-id="'+nxt.id+'">Skip</button>') + '</div>'
         + (skipFor === nxt.id ? skipBox(nxt) : '');
     } else if (all.length){
       nb.hidden = false;
-      const pb = plan(), bl = pb.backLeg, dn = all.filter(delivered).length, doneTxt = dn === all.length ? 'All '+all.length+' drops delivered' : dn+' of '+all.length+' delivered';
+      const pb = plan(), bl = pb.backLeg, dn = all.filter(delivered).length, doneTxt = dn === all.length ? 'All '+all.length+' drops '+sumW(all) : dn+' of '+all.length+' '+sumW(all);
       if (!state.finishedAt && returnsToBase()){
         nb.innerHTML = '<div class="row"><span class="badge">⌂</span><div style="min-width:0"><div class="eyebrow">'+doneTxt+' · last leg</div><h2>'+endName()+'</h2>'
           + (bl ? '<div class="addr">'+fmtMi(bl.mi)+' mi · '+(pb.source === 'google' ? '' : 'about ')+fmtT(bl.min)+'</div>' : '')
@@ -1864,7 +1868,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
           + '<div class="acts"><button class="btn primary grow" data-act="finish">Finish day</button></div>';
       } else {
         const undone = all.filter(s => !delivered(s)).length;
-        nb.innerHTML = '<div class="row"><span class="badge">✓</span><div><div class="eyebrow">Day finished '+clock(state.finishedAt)+(state.returnedAt ? ' · '+endDone().toLowerCase() : '')+'</div><h2>'+(undone ? (all.length-undone)+' of '+all.length+' drops delivered' : 'All '+all.length+' drops delivered')+'</h2>'
+        nb.innerHTML = '<div class="row"><span class="badge">✓</span><div><div class="eyebrow">Day finished '+clock(state.finishedAt)+(state.returnedAt ? ' · '+endDone().toLowerCase() : '')+'</div><h2>'+(undone ? (all.length-undone)+' of '+all.length+' drops '+sumW(all) : 'All '+all.length+' drops '+sumW(all))+'</h2>'
           + (state.startedAt ? '<div class="addr">On the road '+fmtT((state.finishedAt - state.startedAt)/60000)+'</div>' : '') + '</div></div>'
           + '<div class="acts"><button class="btn primary grow" data-act="week-open">Week report</button><button class="btn ghost-on-sign" data-act="report">PDF</button><button class="btn ghost-on-sign" data-act="csv">CSV</button><button class="btn ghost-on-sign" data-act="times">Change times</button><button class="btn ghost-on-sign" data-act="reopen">Reopen day</button></div>'
           + (timesEdit ? timesBox() : '')
@@ -1887,7 +1891,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       const isNext = nxt && s.id === nxt.id;
       const conf = pendingConfirm === s.id;
       return '<li class="stop'+(s.done?' done':'')+(s.done && openDone.has(String(s.id))?' open':'')+(s.failed?' failed':'')+(isNext?' is-next':'')+(isNext && !reorderMode && !conf && !state.finishedAt ? ' fold'+(openDone.has(String(s.id))?' open':'') : '')+'" data-sid="'+esc(s.id)+'"><div class="row"><span class="badge num">'+s.drop+'</span><div class="info">'
-        + '<div class="name">'+esc(s.name||"Unnamed drop")+' '+(s.example?'<span class="chip ex">Example</span>':'')+(noteCount(s)>1?' <span class="chip many">⚠ '+noteCount(s)+' notes</span>':'')+(isNext && !state.finishedAt?' <span class="chip moved">Next</span>':s.moved && !s.done?' <span class="chip moved">Moved</span>':'')+(s.failed?' <span class="chip fail">Can\'t deliver'+(s.failReason?' · '+esc(s.failReason):'')+'</span>':s.done?' <span class="chip ok">Delivered '+esc(s.doneAt||"")+'</span>':s.skipped?' <span class="chip skipped">Skipped '+esc(s.skipTime||"")+(s.skipReason?' · '+esc(s.skipReason):'')+'</span>':'')+'</div>'
+        + '<div class="name">'+esc(s.name||"Unnamed drop")+' '+(s.example?'<span class="chip ex">Example</span>':'')+(isCol(s)?' <span class="chip many">Collection</span>':'')+(noteCount(s)>1?' <span class="chip many">⚠ '+noteCount(s)+' notes</span>':'')+(isNext && !state.finishedAt?' <span class="chip moved">Next</span>':s.moved && !s.done?' <span class="chip moved">Moved</span>':'')+(s.failed?' <span class="chip fail">'+cantW(s)+(s.failReason?' · '+esc(s.failReason):'')+'</span>':s.done?' <span class="chip ok">'+didW(s)+' '+esc(s.doneAt||"")+'</span>':s.skipped?' <span class="chip skipped">Skipped '+esc(s.skipTime||"")+(s.skipReason?' · '+esc(s.skipReason):'')+'</span>':'')+'</div>'
         + '<div class="addr">'+esc(s.address)+(s.postcode?' · <span class="pcs">'+esc(s.postcode)+'</span>':'')+'</div>'
         + (s.phone ? '<div class="addr num">'+esc(s.phone)+'</div>' : '')
         + (PCDB && !s.done && !locate(pcOf(s)) ? '<div class="retry">'+(pcOf(s) ? 'Postcode '+esc(normPc(pcOf(s)))+' not recognised · check it in Edit' : 'No postcode · add one in Edit')+'</div>' : '')
@@ -1898,7 +1902,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
         + (reorderMode && !s.done ? '<div class="acts"><button class="btn small mv" data-act="mv-up" data-id="'+s.id+'" aria-label="Move drop '+s.drop+' up">▲ Up</button><button class="btn small mv" data-act="mv-down" data-id="'+s.id+'" aria-label="Move drop '+s.drop+' down">▼ Down</button></div>'
           : conf ? '<div class="confirm">Remove drop '+s.drop+'?<button class="btn small danger" data-act="del-yes" data-id="'+s.id+'">Remove</button><button class="btn small" data-act="del-no">Keep</button></div>'
           : '<div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+esc(dirUrl(s))+'">Directions</a>'
-            + '<button class="btn small" data-act="'+(s.done?'undo':'done')+'" data-id="'+s.id+'">'+(s.failed?'Undo':s.done?'Not delivered':'Delivered')+'</button>'
+            + '<button class="btn small" data-act="'+(s.done?'undo':'done')+'" data-id="'+s.id+'">'+(s.failed?'Undo':s.done?notW(s):didW(s))+'</button>'
             + (!s.done && !isNext ? '<button class="btn small donext" data-act="do-next" data-id="'+s.id+'">Do next</button>' : '')
             + (moreFor === s.id ? '<button class="btn small" data-act="edit" data-id="'+s.id+'">Edit</button>'
               + '<button class="btn small danger" data-act="del" data-id="'+s.id+'" aria-label="Remove drop '+s.drop+'">Remove</button>'
@@ -1929,7 +1933,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     return '<div class="skipbox"><div class="eyebrow">Why skip drop '+st.drop+'?</div><div class="reasons">'
       + REASONS.map(r => '<button type="button" class="reason" data-act="skip-reason" data-r="'+esc(r)+'" aria-pressed="'+(skipPick === r)+'">'+esc(r)+'</button>').join("")
       + '</div><div class="acts"><button class="btn grow" data-act="skip-later" data-id="'+st.id+'">Skip · try later</button>'
-      + '<button class="btn danger grow" data-act="skip-fail" data-id="'+st.id+'">Can\'t deliver</button></div>'
+      + '<button class="btn danger grow" data-act="skip-fail" data-id="'+st.id+'">'+cantW(st)+'</button></div>'
       + '<button class="linkbtn" style="align-self:flex-start" data-act="skip-cancel">Cancel</button></div>';
   }
   function renderWho(){
@@ -1976,7 +1980,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     const a = parseFloat(set.odoA), b = parseFloat(set.odoB), odo = Number.isFinite(a) && Number.isFinite(b) && b >= a ? Math.round(b - a) + " mi" : "-";
     const onRoad = state.startedAt ? fmtT(((state.finishedAt || Date.now()) - state.startedAt) / 60000) : "-";
     const boxes = [
-      ["Drops delivered", deliveredN + " of " + all.length, [failedN ? failedN + " can't deliver" : "", skippedN ? skippedN + " skipped" : "", notes > all.length ? notes + " notes" : ""].filter(Boolean).join(", ")],
+      ["Drops " + sumW(all), deliveredN + " of " + all.length, [failedN ? failedN + " " + failW(all) : "", skippedN ? skippedN + " skipped" : "", notes > all.length ? notes + " notes" : ""].filter(Boolean).join(", ")],
       [google ? "Road miles" : "Miles (est.)", fmtMi(p.total.mi), returnsToBase() ? (set.to ? "incl. finish point" : "incl. return to base") : "no return leg"],
       [google ? "Driving time" : "Driving (est.)", fmtT(p.total.min), "plus " + fmtT(p.stopsMin) + " at drops"],
       ["Time on the road", onRoad, "Van odometer: " + odo],
@@ -1990,7 +1994,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       doc.setFont("helvetica","normal"); doc.setFontSize(7.2); doc.setTextColor(...mute); doc.text(doc.splitTextToSize(sub, bw - 6)[0] || "", x + 3, y + 20);
     });
     y += 33;
-    const cols = [ ["#", 9], ["Customer", 44], ["Address", 54], ["Postcode", 22], ["Notes", 13], ["Delivered", 18], ["Leg", 22] ];
+    const cols = [ ["#", 9], ["Customer", 44], ["Address", 54], ["Postcode", 22], ["Notes", 13], [all.some(isCol) ? "Done" : "Delivered", 18], ["Leg", 22] ];
     const head = () => {
       doc.setFillColor(...ink); doc.rect(M, y, W - 2*M, 7.5, "F");
       doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(255,255,255);
@@ -2002,7 +2006,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       const l = p.legs[s.id];
       const extra = otherNames(s);
       return [String(s.drop), (s.name || "Unnamed drop") + (extra.length ? "\n(also: " + extra.join(", ") + ")" : ""), s.address || "", s.postcode || "",
-        String(noteCount(s)), s.failed ? "Can't deliver" + (s.failReason ? ": " + s.failReason : "") : s.done ? (s.doneAt || "Yes") + (s.skipped ? " (skipped first)" : "") : s.skipped ? "Skipped" + (s.skipReason ? ": " + s.skipReason : "") : "Not delivered", l ? fmtMi(l.mi) + " mi\n" + fmtT(l.min) : "-"];
+        String(noteCount(s)), s.failed ? cantW(s) + (s.failReason ? ": " + s.failReason : "") : s.done ? (isCol(s) ? "Collected " : "") + (s.doneAt || "Yes") + (s.skipped ? " (skipped first)" : "") : s.skipped ? "Skipped" + (s.skipReason ? ": " + s.skipReason : "") : notW(s), l ? fmtMi(l.mi) + " mi\n" + fmtT(l.min) : "-"];
     });
     if (returnsToBase() && all.length){
       const l = p.backLeg;
@@ -2016,7 +2020,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       if (ri % 2 === 1){ doc.setFillColor(246,248,251); doc.rect(M, y, W - 2*M, h, "F"); }
       let x = M + 2;
       cells.forEach((c, i) => {
-        const bold = i === 0 || i === 1, warn = (i === 4 && Number(r[4]) > 1) || (i === 5 && /^Skipped|skipped first/.test(r[5])), late = i === 5 && /^(Not delivered|Can't deliver)/.test(r[5]);
+        const bold = i === 0 || i === 1, warn = (i === 4 && Number(r[4]) > 1) || (i === 5 && /^Skipped|skipped first/.test(r[5])), late = i === 5 && /^(Not (deliver|collect)ed|Can't)/.test(r[5]);
         doc.setFont("helvetica", bold || warn ? "bold" : "normal");
         doc.setTextColor(...(warn ? [190,110,0] : late ? [190,40,40] : i === 0 ? blue : ink));
         doc.text(c, x, y + 4.6);
@@ -2057,7 +2061,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     const src = p.source === "google" ? "Google" : "Estimate";
     for (const s of all){
       const l = p.legs[s.id];
-      const status = s.failed ? "Can't deliver" : s.done ? "Delivered" : s.skipped ? "Skipped" : "Not delivered";
+      const status = s.failed ? cantW(s) : s.done ? didW(s) : s.skipped ? "Skipped" : notW(s);
       rows.push([d, set.driver || "", set.van || "", s.drop, s.name || "", otherNames(s).join("; "), s.address || "", normPc(pcOf(s)), s.phone || "",
         noteCount(s), s.note || "", status, s.done ? (s.doneAt || "") : (s.skipped ? s.skipTime || "" : ""), s.failed ? (s.failReason || "") : (s.skipped ? s.skipReason || "" : ""),
         l ? (Math.round(l.mi * 10) / 10).toFixed(1) : "", l ? Math.round(l.min) : "", l ? src : ""]);
@@ -2081,12 +2085,12 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     const a = parseFloat(set.odoA), b = parseFloat(set.odoB);
     const lines = [dayMailSubject(), ""];
     if (set.driver || set.van) lines.push("Driver: " + (set.driver || "-") + "   Van: " + (set.van || "-"));
-    lines.push("Drops: " + dn + " of " + all.length + " delivered" + (fn ? ", " + fn + " can't deliver" : "") + (sk ? ", " + sk + " skipped" : "") + (nd - sk > 0 ? ", " + (nd - sk) + " not delivered" : ""));
+    lines.push("Drops: " + dn + " of " + all.length + " " + sumW(all) + (fn ? ", " + fn + " " + failW(all) : "") + (sk ? ", " + sk + " skipped" : "") + (nd - sk > 0 ? ", " + (nd - sk) + " not " + sumW(all) : ""));
     lines.push((google ? "Road miles: " : "Miles (est.): ") + fmtMi(p.total.mi) + "   Driving: " + fmtT(p.total.min) + (returnsToBase() ? (S().to ? " (incl. finish point)" : " (incl. return to base)") : ""));
     if (Number.isFinite(a) && Number.isFinite(b) && b >= a) lines.push("Van odometer: " + Math.round(b - a) + " mi (" + a + " to " + b + ")");
     if (state.startedAt) lines.push("Started " + clock(state.startedAt) + (state.finishedAt ? (state.returnedAt ? "   " + endDone() + " " : "   Finished ") + clock(state.finishedAt) + "   On the road " + fmtT((state.finishedAt - state.startedAt) / 60000) : "   Not finished yet"));
     const issues = all.filter(s => s.failed || !s.done);
-    if (issues.length){ lines.push("", "Not delivered:"); issues.forEach(s => lines.push("  " + s.drop + ". " + (s.name || "Unnamed drop") + " – " + (s.failed ? "can't deliver" + (s.failReason ? " (" + s.failReason + ")" : "") : s.skipped ? "skipped" + (s.skipReason ? " (" + s.skipReason + ")" : "") : "not delivered"))); }
+    if (issues.length){ lines.push("", all.some(isCol) ? "Not done:" : "Not delivered:"); issues.forEach(s => lines.push("  " + s.drop + ". " + (s.name || "Unnamed drop") + " – " + (s.failed ? lc1(cantW(s)) + (s.failReason ? " (" + s.failReason + ")" : "") : s.skipped ? "skipped" + (s.skipReason ? " (" + s.skipReason + ")" : "") : lc1(notW(s))))); }
     lines.push("", "PDF report and CSV spreadsheet attached.");
     return lines.join("\n");
   }
@@ -2194,6 +2198,9 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
   };
 
   // ---------- sheet ----------
+  let sheetKind = "";
+  const setKind = k => { sheetKind = k; document.querySelectorAll("#fKind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === k)); $("fNoteL").textContent = k ? "Collection notes" : "Delivery notes"; };
+  $("fKind").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) setKind(b.dataset.kind); });
   let sheetStop = null, sheetFile = null, sheetExtras = [];
   function openSheet({ stop=null, file=null, reading=false }){
     sheetStop = stop; sheetFile = file; editingId = stop && stop.id ? stop.id : null;
@@ -2201,6 +2208,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     $("fDrop").value = stop ? (stop.drop ?? "") : freeDrop();
     $("fName").value = stop?.name || ""; $("fAddr").value = stop?.address || "";
     $("fPc").value = stop?.postcode || ""; $("fPhone").value = stop?.phone || ""; $("fNote").value = stop?.note || "";
+    setKind(stop && isCol(stop) ? "collect" : "");
     const th = $("thumb");
     if (file){ th.src = URL.createObjectURL(file); th.hidden = false; } else th.hidden = true;
     $("thumbNote").hidden = !file; $("againBtn").hidden = !file || !!editingId;
@@ -2280,7 +2288,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
   function readForm(){
     const drop = parseInt($("fDrop").value,10);
     const s = { drop: Number.isFinite(drop) && drop>0 ? drop : freeDrop(), name: $("fName").value.trim(), address: $("fAddr").value.trim().replace(/\s*\n\s*/g,", "),
-      postcode: cleanPc($("fPc").value.trim() || pcOf({ address: $("fAddr").value })), phone: $("fPhone").value.trim(), note: $("fNote").value.trim() };
+      postcode: cleanPc($("fPc").value.trim() || pcOf({ address: $("fAddr").value })), phone: $("fPhone").value.trim(), note: $("fNote").value.trim(), kind: sheetKind };
     if (!s.address && !s.postcode){ $("formErr").textContent = "Add an address or postcode so Maps can find the drop."; $("formErr").hidden = false; return null; }
     return s;
   }
