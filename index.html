@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=39">
+<link rel="manifest" href="manifest.webmanifest?v=40">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -305,11 +305,13 @@ details.more summary{cursor:pointer;color:var(--neon);font-size:14px}
 .xleft{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px}
 .xleft b{font-family:var(--mono);font-size:32px;font-weight:600}
 .xadd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xadd .btn{line-height:1.2;padding-top:9px;padding-bottom:9px}
 .xadd .btn.primary{grid-column:1/-1;min-height:54px}
 .xrec{cursor:pointer}
 .xrec img,.xnopic{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line);flex:none}
 .xnopic{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:var(--muted)}
 .xamt{font-size:17px;white-space:nowrap}
+.xhelp ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .xpages{display:flex;gap:10px;overflow-x:auto;flex:none}
 .xpages[hidden]{display:none}
 .xpages figure{margin:0;flex:none;display:flex;flex-direction:column;gap:6px;max-width:100%}
@@ -395,7 +397,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v39</span>
+    <span class="ver" id="appVer" title="App version">v40</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -2970,7 +2972,7 @@ ${t.slice(0, 6000)}`;
   const xReady = loadExp().catch(e => { console.error(e); trips = []; });
   const say = (t, ms = 4000) => { status(t); setTimeout(() => status(""), ms); };
   function tripDates(t){ const d = recsOf(t).map(r => r.date).concat((t.money || []).map(m => m.date)).sort(); return d.length ? (d[0] === d[d.length - 1] ? fmtDay(d[0]) : fmtDay(d[0]) + " – " + fmtDay(d[d.length - 1])) : "Nothing added yet"; }
-  let moneyOpen = false, closeAsk = false;
+  let moneyOpen = false, closeAsk = false, helpOpen = false;
   async function renderExp(){
     await xReady; const box = $("expBox"), t = trip();
     if (!t){ box.innerHTML = '<section class="totals"><div class="err">The phone wouldn\'t open its storage, so expenses can\'t be saved. Close the app and open it again.</div></section>'; return; }
@@ -2989,9 +2991,11 @@ ${t.slice(0, 6000)}`;
       + (t.closed ? '' : moneyOpen ? '<div class="skipbox"><div class="setrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label class="label" for="xmAmt">Amount sent (£)</label><input id="xmAmt" inputmode="decimal" class="num" placeholder="0.00" value="'+(me_ ? (me_.p / 100).toFixed(2) : '')+'"></div><div class="field"><label class="label" for="xmCash">How much is cash (£)</label><input id="xmCash" inputmode="decimal" class="num" placeholder="None" value="'+(me_ && me_.cash ? (me_.cash / 100).toFixed(2) : '')+'"></div><div class="field"><label class="label" for="xmDate">Date</label><input id="xmDate" type="date" value="'+(me_ ? me_.date : todayKey())+'"></div></div><div id="xmErr" class="err" hidden></div><div class="acts" style="display:flex;gap:8px"><button type="button" class="btn small primary" data-x="money-save">Save</button><button type="button" class="btn small" data-x="money-no">Cancel</button></div></div>'
         : '<button type="button" class="linkbtn" style="align-self:flex-start" data-x="money">+ Add money sent to you</button>')
       + '</section>'
-      + (t.closed ? '' : '<div class="xadd"><button type="button" class="btn primary" data-x="scan">Scan receipt</button><button type="button" class="btn" data-x="file">Photo or PDF</button><button type="button" class="btn" data-x="mail">Email / type</button></div>')
+      + (t.closed ? '' : '<div class="xadd"><button type="button" class="btn primary" data-x="scan">Scan receipt</button><button type="button" class="btn" data-x="file">Screenshot, photo or PDF</button><button type="button" class="btn" data-x="mail">Paste or type</button></div>'
+        + '<button type="button" class="linkbtn" style="align-self:center" data-x="help" aria-expanded="'+helpOpen+'">Receipt came by email?</button>'
+        + (helpOpen ? '<section class="totals xhelp"><b>Easiest: a screenshot</b><ol><li>Open the receipt on your phone.</li><li>Take a screenshot with the <b>total</b>, <b>date</b> and <b>name</b> showing, and nothing cut off at the sides. If it\'s long, take two.</li><li>Come back here, tap <b>Screenshot, photo or PDF</b> and pick it. Pick both if you took two.</li><li>Check the total and date, then tap <b>Save receipt</b>.</li></ol><b>If the email has a PDF attached</b><div class="hint">Save it to your phone, then pick it with the same button.</div><b>For a neater copy</b><div class="hint">Open the receipt in Chrome, tap Share, then Print, and choose Save as PDF.</div><button type="button" class="btn small" style="align-self:flex-start" data-x="help">Close</button></section>' : ''))
       + (list.length ? '<ol class="list">'+list.map(r => '<li class="stop xrec" data-x="open" data-id="'+r.id+'"><div class="row" style="align-items:center">'+(r.pages.length ? '<img src="'+r.pages[0].src+'" alt="">' : '<span class="xnopic">No picture</span>')+'<div class="info"><div class="name">'+esc(r.shop || r.type)+'</div><div class="addr">'+esc(fmtDay(r.date))+' · '+esc(r.type)+(r.pay === "card" ? ' · Fuel card' : r.pay === "cash" ? ' · Cash' : '')+(r.pages.length > 1 ? ' · '+r.pages.length+' pages' : '')+'</div>'+(r.note ? '<div class="addr">'+esc(r.note)+'</div>' : '')+'</div><b class="num xamt">'+gbp(r.total)+'</b></div></li>').join("")+'</ol>'
-        : '<div class="empty"><b>No receipts yet</b><div class="hint">Scan each one as you get it. For a hotel PDF or email, use the other two buttons, or open it on the phone and tap Share, then Drop Runner.</div></div>')
+        : '<div class="empty"><b>No receipts yet</b><div class="hint">Scan each paper receipt as you get it. If one came by email, take a screenshot of it and add that.</div></div>')
       + (list.length || sent ? '<section class="totals"><button type="button" class="btn primary" data-x="send">Send expenses report</button><div style="display:flex;gap:8px"><button type="button" class="btn small grow" data-x="pdf">PDF</button><button type="button" class="btn small grow" data-x="csv">Spreadsheet</button></div>'
         + (t.closed ? '<button type="button" class="linkbtn" data-x="reopen">'+(last || trips[tripAt + 1] ? 'Reopen these expenses' : '')+'</button>' : closeAsk ? '<div class="confirm" style="width:100%">Finish these expenses and start fresh?'+(left > 0 ? ' The '+gbp(left)+' left will carry into the new one.' : left < 0 ? ' You\'re still owed '+gbp(-left)+', so send the report first.' : '')+'<button type="button" class="btn small primary" data-x="close-yes">Finish</button><button type="button" class="btn small" data-x="close-no">Not yet</button></div>' : '<button type="button" class="linkbtn" data-x="close">Finish and start a new one</button>')+'</section>' : '');
   }
@@ -3017,7 +3021,7 @@ ${t.slice(0, 6000)}`;
     const type = /\b(litres?|unleaded|diesel|adblue|pump\s*\d)\b/i.test(all) ? "Fuel" : /\b(check[\s-]?in|check[\s-]?out|nights?|room\s*(no|rate|type|only)?|accommodation|reservation|booking ref)\b/i.test(all) && (!brand || brand[1] === "Hotel" || !brand[1]) ? "Hotel" : brand && brand[1] ? brand[1] : /\b(parking|car park|toll)\b/i.test(all) ? "Parking / tolls" : /\b(burger|coffee|tea|latte|sandwich|meal|breakfast|dinner|lunch|chips|pizza|chicken|table|restaurant|cafe)\b/i.test(all) ? "Food" : /\bhotel\b/i.test(all) ? "Hotel" : "";
     const shop = brand ? brand[0] : (lines.slice(0, 6).find(l => (l.match(/[A-Za-z]/g) || []).length >= 4 && l.length < 45 && !/receipt|invoice|vat|tel|phone|welcome|www|http|@|thank|date|copy|\d{4,}/i.test(l)) || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, "");
     const cash = lines.some(l => /^\W*cash\b(?!\s*-?\s*back)/i.test(l) && money(l).length) && lines.some(l => /^\W*change\b/i.test(l));
-    return { total, vat, cash, date: xDate(lines.join("\n")), shop, type, sure: w >= 4 };
+    return { total, vat, cash, date: xDate(lines.join("\n")), shop, type, known: !!brand, sure: w >= 4 };
   }
   // Find the paper in a picture and cut it out straight. Returns null when the edges aren't clear, so the picture is kept as it is.
   function cutPaper(src){
@@ -3123,11 +3127,15 @@ ${t.slice(0, 6000)}`;
   const xBusy = t => { $("xBusy").hidden = !t; $("xBusyT").textContent = t || ""; $("xSaveBtn").disabled = !!t; };
   function xDup(){ const p = toPence($("xTotal").value), d = $("xDate").value, o = xr && recs.find(r => r.id !== xr.id && r.total === p && r.date === d); $("xDupW").hidden = !o; if (o) $("xDupW").textContent = "You already have a receipt for " + gbp(p) + " on that day (" + (o.shop || o.type) + "). Is this the same one?"; }
   function xSuggest(text, first){
-    const r = readReceipt(text); if (text) xr.text = ((xr.text || "") + "\n" + text).slice(0, 6000);
+    let r = readReceipt(text); if (text) xr.text = ((xr.text || "") + "\n" + text).slice(0, 6000);
+    // a later page can hold the real total: use it if the first page was only a guess and the driver hasn't typed over it
+    const au = xr.auto, still = (i, v) => $(i).value === v;
+    if (!first && au){ const all = readReceipt(xr.text); if (all.known && still("xShop", au.shop)) $("xShop").value = all.shop; if (!au.sure && all.sure && still("xTotal", au.total)){ $("xTotal").value = ""; if (still("xVat", au.vat)) $("xVat").value = ""; r = all; } else r = { ...r, sure: au.sure }; }
     if (first || !$("xTotal").value) if (r.total) $("xTotal").value = (r.total / 100).toFixed(2);
     if ((first || !$("xVat").value) && r.vat) $("xVat").value = (r.vat / 100).toFixed(2);
     if (first && r.date) $("xDate").value = r.date;
     if (!$("xShop").value && r.shop) $("xShop").value = r.shop;
+    if (xr.isNew && (first || au)) xr.auto = { total: $("xTotal").value, vat: $("xVat").value, shop: $("xShop").value, sure: r.sure };
     if (!xr.type && r.type) xr.type = r.type; if (first && r.cash) xr.pay = "cash";
     const h = $("xReadHint"); h.hidden = false; h.textContent = !r.total && !$("xTotal").value ? "Couldn't read an amount. Type it in from the receipt." : r.sure ? "Read from the receipt. Check the total and date before you save." : "Not sure about the total. Check it against the receipt.";
     xPics(); xDup();
@@ -3157,7 +3165,7 @@ ${t.slice(0, 6000)}`;
     const bad = t => { $("xErr").textContent = t; $("xErr").hidden = false; $("xErr").scrollIntoView({ block: "center" }); };
     const total = toPence($("xTotal").value), vat = $("xVat").value.trim() ? toPence($("xVat").value) : 0, date = $("xDate").value;
     if (!total) return bad("Enter the total, for example 24.50."); if (vat == null) return bad("VAT should be an amount like 4.08, or left empty."); if (vat > total / 5) return bad("That VAT looks too high for the total. Check it, or leave it empty."); if (!date) return bad("Enter the date on the receipt."); if (!xr.type) return bad("Pick what it was for.");
-    const { isNew, ...r } = xr; r.pages = r.pages.map(({ src, w, h }) => ({ src, w, h })); Object.assign(r, { total, vat, date, shop: $("xShop").value.trim(), note: $("xNote").value.trim() });
+    const { isNew, auto, ...r } = xr; r.pages = r.pages.map(({ src, w, h }) => ({ src, w, h })); Object.assign(r, { total, vat, date, shop: $("xShop").value.trim(), note: $("xNote").value.trim() });
     try { await xPut("receipts", r); } catch (e){ console.error(e); return bad("The phone couldn't save that. It may be out of storage space."); }
     recs = recs.filter(o => o.id !== r.id).concat([r]); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
     xClose(); say(isNew ? "Receipt added." : "Receipt saved.");
@@ -3213,6 +3221,7 @@ ${t.slice(0, 6000)}`;
     switch (a){
       case "prev": if (tripAt) tripAt--; moneyOpen = closeAsk = false; return renderExp();
       case "next": if (tripAt < trips.length - 1) tripAt++; moneyOpen = closeAsk = false; return renderExp();
+      case "help": helpOpen = !helpOpen; return renderExp();
       case "money": moneyOpen = true; await renderExp(); $("xmAmt").focus(); return;
       case "money-edit": moneyOpen = b.dataset.id; await renderExp(); $("xmCash").focus(); return;
       case "money-no": moneyOpen = false; return renderExp();
