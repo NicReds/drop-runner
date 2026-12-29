@@ -1,6 +1,6 @@
 // Keeps Sondad Drop Runner working with a poor signal: app files come from the phone,
 // and the page itself is refreshed from the web whenever there is a connection.
-const VERSION = "fdr-v40";
+const VERSION = "fdr-v41";
 // The note reader (11 MB) has its own store that updates leave alone. Change this name only if the ocr files change.
 const READER = "fdr-reader-1";
 const CORE = ["./", "index.html", "config.js", "manifest.webmanifest", "ukpc.json", "towns.json", "tesseract.min.js",

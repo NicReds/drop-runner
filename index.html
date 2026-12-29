@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=40">
+<link rel="manifest" href="manifest.webmanifest?v=41">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -397,7 +397,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v40</span>
+    <span class="ver" id="appVer" title="App version">v41</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -657,6 +657,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
       <div class="field"><label class="label" for="fPc">Postcode</label><input id="fPc" autocomplete="off" style="text-transform:uppercase"></div>
       <div class="field"><label class="label" for="fPhone">Phone</label><input id="fPhone" inputmode="tel" autocomplete="off"></div>
     </div>
+    <div class="field" id="fTimeBox" hidden><label class="label" for="fTime" id="fTimeL">Delivered at</label><input id="fTime" type="time" class="num"></div>
     <div class="field"><label class="label" for="fNote" id="fNoteL">Delivery notes</label><input id="fNote" autocomplete="off" placeholder="e.g. Goods in at rear, ring bell"></div>
     <div id="ocrLines" hidden style="display:flex;flex-direction:column;gap:8px">
       <div id="pcChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div>
@@ -2201,7 +2202,8 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 
   // ---------- sheet ----------
   let sheetKind = "";
-  const setKind = k => { sheetKind = k; document.querySelectorAll("#fKind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === k)); $("fNoteL").textContent = k ? "Collection notes" : "Delivery notes"; };
+  const setKind = k => { sheetKind = k; document.querySelectorAll("#fKind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === k)); $("fNoteL").textContent = k ? "Collection notes" : "Delivery notes"; timeLabel(); };
+  const timeLabel = () => { $("fTimeL").textContent = sheetStop && sheetStop.failed ? "Time you marked it" : sheetKind ? "Collected at" : "Delivered at"; };
   $("fKind").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) setKind(b.dataset.kind); });
   let sheetStop = null, sheetFile = null, sheetExtras = [];
   function openSheet({ stop=null, file=null, reading=false }){
@@ -2211,6 +2213,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     $("fName").value = stop?.name || ""; $("fAddr").value = stop?.address || "";
     $("fPc").value = stop?.postcode || ""; $("fPhone").value = stop?.phone || ""; $("fNote").value = stop?.note || "";
     setKind(stop && isCol(stop) ? "collect" : "");
+    $("fTimeBox").hidden = !(editingId && stop.done); $("fTime").value = editingId && stop.done ? stop.doneAt || "" : "";
     const th = $("thumb");
     if (file){ th.src = URL.createObjectURL(file); th.hidden = false; } else th.hidden = true;
     $("thumbNote").hidden = !file; $("againBtn").hidden = !file || !!editingId;
@@ -2296,7 +2299,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
   }
   function saveForm(){
     const v = readForm(); if (!v) return false;
-    if (editingId){ const s = state.stops.find(x=>x.id===editingId); if (s) Object.assign(s, v, { example:false, extra: sheetExtras }); }
+    if (editingId){ const s = state.stops.find(x=>x.id===editingId); if (s){ Object.assign(s, v, { example:false, extra: sheetExtras }); if (s.done && /^\d\d:\d\d/.test($("fTime").value)) s.doneAt = $("fTime").value.slice(0, 5); } }
     else state.stops.push({ ...v, id: "d"+Date.now()+Math.random().toString(36).slice(2,6), done:false, added:Date.now() });
     persist(); render(); return true;
   }
