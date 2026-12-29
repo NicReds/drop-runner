@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drop Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=38">
+<link rel="manifest" href="manifest.webmanifest?v=39">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sondad2-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/sondad2-192.png">
 <link rel="apple-touch-icon" href="icons/sondad2-apple-180.png">
@@ -395,7 +395,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
 </div>
 <div class="wrap">
   <header class="top" style="position:relative">
-    <span class="ver" id="appVer" title="App version">v38</span>
+    <span class="ver" id="appVer" title="App version">v39</span>
     <div>
       <div class="label"><span style="color:var(--sign)">Sondad Drop Runner</span> · <span id="dateLabel">Today</span></div>
       <h1 id="pageTitle">Today's run</h1>
@@ -546,7 +546,7 @@ body.pg-shift #hdrBal,body.pg-set #hdrBal,body.pg-exp #hdrBal{display:none}
     <div id="xDelAsk" class="confirm" hidden>Delete this receipt and its picture?<button type="button" class="btn small danger" data-x="del-yes">Delete</button><button type="button" class="btn small" data-x="del-no">Keep</button></div>
   </div>
 </div>
-<input type="file" id="expIn" accept="image/*,application/pdf,.pdf" multiple hidden>
+<input type="file" id="expIn" accept="image/*,application/pdf,.pdf,text/html,.html,.htm,.mht,.mhtml,multipart/related,application/x-mimearchive,message/rfc822,.eml" multiple hidden>
 <input type="file" id="expCam" accept="image/*" capture="environment" hidden>
 
 <div class="cam" id="cam" role="dialog" aria-label="Scan the delivery address" hidden>
@@ -3068,13 +3068,39 @@ ${t.slice(0, 6000)}`;
     for (let n = 1; n <= Math.min(doc.numPages, 8); n++){
       const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1800 / Math.max(v1.width, v1.height) }), c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       await pg.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#fff" }).promise; pages.push(asPage(c)); if (!firstC) firstC = c;
-      const items = (await pg.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5] })).sort((a, b) => b.y - a.y || a.x - b.x);
-      let row = [], y = null; const flush = () => { if (row.length) text += row.sort((a, b) => a.x - b.x).map(r => r.s).join(" ") + "\n"; row = []; };
+      const items = (await pg.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width || 0, h: Math.hypot(i.transform[2], i.transform[3]) || 8 })).sort((a, b) => b.y - a.y || a.x - b.x);
+      let row = [], y = null; const flush = () => { if (row.length) text += row.sort((a, b) => a.x - b.x).map((r, i, l) => (i && r.x - l[i-1].x - l[i-1].w > r.h * 0.18 ? " " : "") + r.s).join("") + "\n"; row = []; };
       items.forEach(i => { if (y != null && Math.abs(i.y - y) > 3){ flush(); y = i.y; } if (y == null) y = i.y; row.push(i); }); flush();
     }
     const more = doc.numPages > 8; doc.destroy();
     if (text.replace(/\s/g, "").length < 20 && firstC) text = await xOcr(firstC);   // a scanned PDF has no text of its own
     return { pages, text, more };
+  }
+
+  // a saved web page (.html, .mht) or saved email (.eml): take the words out of it. Nothing in the page is run or fetched.
+  const isWeb = f => /html|multipart\/related|mimearchive|rfc822/i.test(f.type) || /\.(html?|mht|mhtml|eml)$/i.test(f.name || "");
+  async function webText(f){
+    const u = new Uint8Array(await f.arrayBuffer()); let raw = ""; for (let i = 0; i < u.length; i += 32768) raw += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+    const chars = (b, cs) => { const a = Uint8Array.from(b, c => c.charCodeAt(0)); try { return new TextDecoder(cs || "utf-8").decode(a); } catch { return new TextDecoder().decode(a); } };
+    function parts(m, depth){
+      const at = m.search(/\r?\n\r?\n/); if (at < 0 || depth > 6) return [];
+      const head = m.slice(0, at).replace(/\r?\n[ \t]+/g, " "), body = m.slice(at).replace(/^\r?\n\r?\n/, ""), g = re => (head.match(re) || [])[1] || "";
+      const type = g(/^content-type:\s*([^;\s]+)/im).toLowerCase() || "text/plain", bd = g(/boundary="?([^";\r\n]+)"?/i), enc = g(/^content-transfer-encoding:\s*(\S+)/im).toLowerCase();
+      if (/^multipart\//.test(type) && bd) return m.slice(at).split("--" + bd).slice(1).filter(x => !x.startsWith("--")).flatMap(x => parts(x.replace(/^\r?\n/, ""), depth + 1));
+      if (!/^text\/(html|plain)$/.test(type)) return [];
+      let b = body; if (enc === "base64") try { b = atob(b.replace(/[^A-Za-z0-9+/=]/g, "")); } catch { return []; } else if (enc === "quoted-printable") b = b.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/gi, (x, h) => String.fromCharCode(parseInt(h, 16)));
+      return [{ html: type === "text/html", t: chars(b, g(/charset="?([\w-]+)"?/i)) }];
+    }
+    let p = null; if (/^\s*(<!doctype|<html|<head|<body|<!--)/i.test(raw.replace(/^\u00ef\u00bb\u00bf/, ""))) p = { html: true, t: chars(raw) }; else { const l = parts(raw, 0); p = l.find(x => x.html) || l[0]; }
+    if (!p) throw new Error("web page"); let out = p.t;
+    if (p.html){
+      const d = new DOMParser().parseFromString(p.t, "text/html"); d.querySelectorAll("style,script,title,noscript,template").forEach(e => e.remove());
+      const go = n => { if (n.nodeType === 3) return n.data.replace(/\s+/g, " "); if (n.nodeType !== 1) return ""; const g = n.tagName; if (g === "BR") return "\n"; let t = [...n.childNodes].map(go).join("");
+        if (/^(TD|TH)$/.test(g)) return n.closest("tr") && n.closest("tr").querySelector("table") ? "\n" + t + "\n" : " " + t.replace(/\n/g, " ") + " "; return /^(P|DIV|TR|TABLE|H\d|LI|UL|OL|SECTION|ARTICLE|HEADER|FOOTER)$/.test(g) ? "\n" + t + "\n" : t; };
+      out = go(d.body);
+    }
+    out = out.replace(/[\u034f\u00ad\u200b-\u200f\u2060\ufeff]/g, "").split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+    if (out.length < 15) throw new Error("web page"); return out;
   }
 
   // ---- the "check the receipt" sheet ----
@@ -3113,6 +3139,8 @@ ${t.slice(0, 6000)}`;
         if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name || "")){
           xBusy("Opening the PDF…"); const r = await readPdf(f); if (mine !== xTurn) return;
           const first = !xr.pages.length; xr.pages.push(...r.pages); xSuggest(r.text, first && fresh); if (r.more){ $("xReadHint").textContent += " Only the first 8 pages were kept."; }
+        } else if (isWeb(f)){
+          xBusy("Opening the page…"); const t = await webText(f); if (mine !== xTurn) return; const first = !xr.pages.length; xr.pages.push(...textPages(t)); xSuggest(t, first && fresh);
         } else {
           xBusy("Finding the receipt…"); const url = URL.createObjectURL(f), im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image")); i.src = url; });
           const c = fitCanvas(im, im.naturalWidth, im.naturalHeight, 2600); URL.revokeObjectURL(url); await new Promise(r => setTimeout(r, 30)); if (mine !== xTurn) return;
